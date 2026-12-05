@@ -11,7 +11,7 @@ Canlı adres: https://artezian.vercel.app
 - `index.html`: sayfa, stil ve uygulama kodu. Derleme adımı yok.
 - `data.js`: veri (akımlar, sanatçılar, temalar). Satır başına bir kayıt; biçim dosyanın başındaki yorumlarda.
 - `favicon-32.png`, `apple-touch-icon.png`: tarayıcı ve telefon simgeleri.
-- `logo/`: sitede kullanılan web sürümleri (`navbar-web.png`, `icon-192.png`, `icon-512.png`, `og-image.jpg`) `navbar-dark-web.png`) ve 2048px orijinaller (açık ve koyu).
+- `logo/`: sitede kullanılan web sürümleri (`navbar-web.png`, `icon-192.png`, `icon-512.png`, `og-image.jpg`, `navbar-dark-web.png`) ve 2048px orijinaller (açık ve koyu).
 
 Açık ve koyu tema var: ilk açılışta sistem tercihi izlenir, sağ üstteki düğmeyle seçilen tema tarayıcıda hatırlanır.
 
