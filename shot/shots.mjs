@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 import fs from 'fs';
 const URL = 'https://artezian.vercel.app/';
-fs.mkdirSync('out', { recursive: true });
+fs.mkdirSync('out', { recursive: true }); // log.txt tee ile yazılır
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const settle = async (page, extra = 2500) => { try { await page.waitForLoadState('networkidle', { timeout: 20000 }); } catch {} await sleep(extra); };
 // tema galerisindeki / sanatçı eserlerindeki görsellerin yüklenmesini bekle
