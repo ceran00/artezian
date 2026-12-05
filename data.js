@@ -298,3 +298,5 @@ napoleon|Napolyon Alpleri Geçerken|1|Aynı olay iki resim: David'in şahlanan a
 venus|Venüs'ün Doğuşu|0|Denizden doğan aşk tanrıçası: Rönesans ideali ve 19. yüzyıl Paris Salonu'ndaki iki yeniden yorumu.|botticelli~1485~The Birth of Venus;cabanel~1863~The Birth of Venus (Cabanel);bouguereau~1879~The Birth of Venus (Bouguereau)
 `;
 
+// Umberto Arte kitaplarında yer alanlar
+const BOOK_IDS = 'vangogh leonardo raffaello caravaggio rembrandt toulouselautrec duchamp tatlin kollwitz modigliani delaroche klimt picasso david bruegel millet julesbreton virginiebreton cezanne goya monet steen renoir maes bastienlepage altdorfer delacroix benjaminconstant chlebowski hasanriza zonaro waterhouse metsu rubens bouguereau vermeer velazquez constable corot bocklin shishkin holbein vaneyck gericault giotto arbo gallait wyeth solomon bonnat bosch manet'.split(' ');

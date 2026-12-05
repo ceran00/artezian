@@ -66,6 +66,7 @@ button:hover,.btn:hover{background:var(--hover);border-color:var(--hoverLine)}
 .art.x .lbl{font-style:italic;color:var(--xlbl)}
 .art.x .life{background:repeating-linear-gradient(45deg,var(--cl) 0 4px,var(--hatch) 4px 7px)}
 .art:hover .life{filter:brightness(.93)}
+.art .bk{font-size:9px;margin-left:3px;opacity:.7}
 .src-note{font-size:11.5px;color:var(--muted);margin:2px 0 8px;max-width:80ch}
 .src-note i{font-style:italic}
 .dim .art{opacity:.22}
@@ -182,14 +183,14 @@ ARTISTS_RAW.trim().split('\n').forEach(l=>{
   const [id,n,b,d,ms,pl,rl,wk,wiki,yt,fl]=l.split('|');
   const a={id,n,approx:b.startsWith('~'),b:parseInt(b.replace('~','')),d:d?+d:null,ms:ms.split(','),
     places:(pl||'').split(';').filter(Boolean).map(s=>{const m=s.match(/^(.*)\s(\d{3,4})-(\d{4})$/);return m?{c:m[1].trim(),f:+m[2],t:+m[3]}:null}).filter(Boolean),
-    rels:(rl||'').split(',').filter(Boolean).map(s=>s.split(':')),works:(wk||'').split(';').filter(Boolean),wiki:wiki||n,yt:yt||'',x:fl==='x'};
+    rels:(rl||'').split(',').filter(Boolean).map(s=>s.split(':')),works:(wk||'').split(';').filter(Boolean),wiki:wiki||n,yt:yt||'',x:fl==='x',bk:BOOK_IDS.includes(id)};
   a.end=a.d??NOW; a.m=MB[a.ms[0]]; A.push(a); AB[id]=a;
   a.m.arts.push(a); a.ms.slice(1).forEach(k=>MB[k]&&MB[k].sec.push(a));
 });
 A.forEach(a=>a.rels=a.rels.filter(([t])=>AB[t]));
 const T=[], TB={};
 THEMES_RAW.trim().split('\n').forEach(l=>{const [id,n,bk,d,ws]=l.split('|');
-  const t={id,n,src:bk&&bk!=='0'?bk:null,d,works:ws.split(';').map(s=>{const [ai,y,ti,cq]=s.split('~');return {a:AB[ai],y:+y,t:ti,cq}}).filter(w=>w.a).sort((p,q)=>p.y-q.y)};T.push(t);TB[id]=t});
+  const t={id,n,bk:!!bk&&bk!=='0',src:bk&&bk!=='0'?bk:null,d,works:ws.split(';').map(s=>{const [ai,y,ti,cq]=s.split('~');return {a:AB[ai],y:+y,t:ti,cq}}).filter(w=>w.a).sort((p,q)=>p.y-q.y)};T.push(t);TB[id]=t});
 let DARK=document.documentElement.dataset.theme==='dark';
 // koyu temada açıklık tersine çevrilir: açık dolgu koyulaşır, koyu yazı açılır
 const col=(m,l=50,al=1)=>`hsla(${m.h},${m.id==='turk'?60:45}%,${DARK?Math.max(22,104-l):l}%,${DARK?Math.min(1,al*1.3):al})`;
@@ -228,7 +229,7 @@ A.forEach(a=>{
   const el=document.createElement('div'); el.className='art'+(a.x?' x':''); a.el=el;
   el.style.top=a.y+'px';
   el.title=`${a.n} (${a.approx?'~':''}${a.b}–${a.d??''})${a.x?' · yazar/düşünür/hami':''}`;
-  el.innerHTML=`<div class="life${a.d?'':' alive'}"></div><span class="lbl">${esc(a.n)}</span>`;
+  el.innerHTML=`<div class="life${a.d?'':' alive'}"></div><span class="lbl">${esc(a.n)}${a.bk?'<span class="bk" title="Umberto Arte kitabında">📖</span>':''}</span>`;
   el.onclick=e=>{e.stopPropagation(); if(!dragged) selectA(a)};
   el.onmouseenter=()=>{if(sel?.t==='a'&&sel.col.some(c=>c.o===a)){hoverCol=a;drawSel()}}; el.onmouseleave=()=>{if(hoverCol===a){hoverCol=null;drawSel()}};
   inner.appendChild(el);
@@ -241,7 +242,7 @@ function paint(){
   A.forEach(a=>{a.el.style.setProperty('--c',col(a.m,45)); a.el.style.setProperty('--cl',col(a.m,80))});
 }
 paint();
-$('#theme').innerHTML+=T.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('');
+$('#theme').innerHTML+=T.map(t=>`<option value="${t.id}">${t.bk?'📖 ':''}${esc(t.n)}</option>`).join('');
 $('#names').innerHTML=[...A.map(a=>a.n),...M.map(m=>m.n),...T.map(t=>t.n)].map(n=>`<option value="${esc(n)}">`).join('');
 
 const X=y=>(y-MIN)*ppy;
@@ -394,7 +395,7 @@ function panelA(a){
   pbody.innerHTML=`<div class="pgrid"><div>
     <div class="ptitle"><img class="portrait" id="pimg" alt=""><div><h2>${esc(a.n)}</h2><div class="years">${yrs(a)}</div>
       <div class="chips">${a.ms.map(k=>chipM(MB[k])).join('')}${T.filter(t=>t.works.some(w=>w.a===a)).map(t=>`<span class="chip th" data-t="${t.id}">🖼 ${esc(t.n)}</span>`).join('')}</div>
-      <div class="chips">${a.yt?yt(a.yt):''}${a.x?'<span class="badge">Yazar / düşünür / hami</span>':''}
+      <div class="chips">${a.bk?'<span class="badge">📖 Umberto Arte kitabında</span>':''}${a.yt?yt(a.yt):''}${a.x?'<span class="badge">Yazar / düşünür / hami</span>':''}
       <a class="badge" target="_blank" href="https://www.wikiart.org/en/search/${encodeURIComponent(a.n)}/1">WikiArt</a></div></div></div>
     <div id="psum" class="summary muted">Vikipedi özeti yükleniyor…</div>
     <h3>Önemli eserler</h3><div id="pworks" class="works"><span class="muted">Yükleniyor…</span></div>
@@ -424,7 +425,7 @@ function panelM(m){
 }
 function panelT(t){
   panel.classList.remove('min'); $('#pToggle').textContent='▾';
-  pbody.innerHTML=`<h2 style="font:600 24px Fraunces,Georgia,serif;margin:0">${esc(t.n)}</h2>
+  pbody.innerHTML=`<h2 style="font:600 24px Fraunces,Georgia,serif;margin:0">${t.bk?'📖 ':''}${esc(t.n)}</h2>
     <div class="years">${t.works[0].y} – ${t.works[t.works.length-1].y} · ${t.works.length} eser</div>${t.src?`<div class="src-note">Kaynak: Bu temanın konusu <i>Umberto Arte ile Sanat${t.src==='1'?'</i> kitap dizisinden':' '+t.src+'</i> kitabından'} alınmıştır.</div>`:''}
     <p style="max-width:80ch">${esc(t.d)}</p>
     <div class="twork">${t.works.map((w,i)=>`<div class="tw"><a class="im" id="tw${i}" target="_blank" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(w.t)}"><span class="muted">yükleniyor…</span></a>
@@ -439,8 +440,8 @@ function intro(){
   <p>Her renkli bulut bir akım: koyu bölge akımın etkin olduğu yılları, açık uzantılar ise sanatçılarının yaşam sürelerini gösterir. Bulutun içindeki çubuklar sanatçıların doğum–ölüm aralığıdır.</p>
   <p><b>Gezinme:</b> sürükleyerek kaydır · yakınlaştırmak için <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + tekerlek, dokunmatik ekranda iki parmakla sıkıştır (ya da − / + düğmeleri) · <kbd>Esc</kbd> seçimi temizler.<br>
   <b>Seç:</b> bir sanatçıya tıkla. Çağdaşlık bandı, ilişki çizgileri ve aynı şehirde aynı yıllarda bulunduğu kişiler görünür. Akım adına tıklayınca akım bilgisi açılır.</p>
-  <p><b>Temalar:</b> aynı konunun farklı sanatçılarca nasıl resmedildiğini zaman içinde izle.</p><div class="chips">${T.map(t=>`<span class="chip th" data-t="${t.id}">${esc(t.n)}</span>`).join('')}</div>
-  <div class="legend" style="margin-top:10px">${Object.entries(REL).map(([k,v])=>`<span><i style="background:${v[2]}"></i>${v[0]}</span>`).join('')}<span><i style="background:repeating-linear-gradient(90deg,#8a8478 0 4px,transparent 4px 7px)"></i>Aynı yer / aynı zaman</span><span><i style="background:repeating-linear-gradient(45deg,#bbb 0 3px,var(--panel) 3px 5px);height:8px"></i>Yazar / düşünür / hami</span></div></div>`;
+  <p><b>Temalar:</b> aynı konunun farklı sanatçılarca nasıl resmedildiğini zaman içinde izle.</p><div class="chips">${T.map(t=>`<span class="chip th" data-t="${t.id}">${t.bk?'📖 ':''}${esc(t.n)}</span>`).join('')}</div>
+  <div class="legend" style="margin-top:10px">${Object.entries(REL).map(([k,v])=>`<span><i style="background:${v[2]}"></i>${v[0]}</span>`).join('')}<span><i style="background:repeating-linear-gradient(90deg,#8a8478 0 4px,transparent 4px 7px)"></i>Aynı yer / aynı zaman</span><span>📖 Umberto Arte kitabında</span><span><i style="background:repeating-linear-gradient(45deg,#bbb 0 3px,var(--panel) 3px 5px);height:8px"></i>Yazar / düşünür / hami</span></div></div>`;
 }
 pbody.addEventListener('mouseover',e=>{const t=e.target.closest('[data-h]');const o=t?AB[t.dataset.h]:null;if(o!==hoverCol){hoverCol=o;drawSel()}});
 pbody.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-m],[data-t]'); if(!t) return;
