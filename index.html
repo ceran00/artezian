@@ -313,11 +313,11 @@ function drawSel(){
 }
 
 // ---------- Wikipedia / Wikidata ----------
-const memo={}; const LS='artezian:v1:';
-try{Object.keys(localStorage).filter(k=>/^\w+:v\d+:/.test(k)&&!k.startsWith(LS)).forEach(k=>localStorage.removeItem(k))}catch(e){} // eski önbellek anahtarlarını temizle
+const memo={}; const LS='artezian:v1:', DV='d2:'; // DV: veri biçimi değişince artır, eski kayıtlar silinir
+try{Object.keys(localStorage).filter(k=>/^\w+:v\d+:/.test(k)&&(!k.startsWith(LS)||(k!==LS+'theme'&&!k.startsWith(LS+DV)))).forEach(k=>localStorage.removeItem(k))}catch(e){} // eski önbellek anahtarlarını temizle
 async function cached(key,fn){
   if(memo[key]) return memo[key];
-  try{const v=localStorage.getItem(LS+key); if(v){const j=JSON.parse(v); if(Date.now()-j.t<2592e6) return memo[key]=Promise.resolve(j.v)}}catch(e){}
+  key=DV+key; try{const v=localStorage.getItem(LS+key); if(v){const j=JSON.parse(v); if(Date.now()-j.t<2592e6) return memo[key]=Promise.resolve(j.v)}}catch(e){}
   return memo[key]=fn().then(v=>{try{localStorage.setItem(LS+key,JSON.stringify({t:Date.now(),v}))}catch(e){}return v}).catch(e=>{delete memo[key];throw e});
 }
 const api=(lang,q)=>fetch(`https://${lang}.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&${q}`).then(r=>r.json());
@@ -341,6 +341,19 @@ async function summary(info,fallbackTitle){
   if(info?.tr){const s=await tryLang('tr',info.tr); if(s&&s.text.length>80) return s}
   return (info?.en&&await tryLang('en',info.en))||(fallbackTitle&&await tryLang('en',fallbackTitle));
 }
+const wpUrl=(l,t)=>`https://${l}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}`;
+const waUrl=s=>`https://www.wikiart.org/en/search/${encodeURIComponent(s)}/1`;
+const cssUrl=u=>u.replace(/['"()\s\\]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')); // parantez/kesme işaretli dosya adları url('...') içinde kırılmasın
+// Türkçe sayfalardan hangilerinin başında görsel var? (pageimages)
+async function trImgSet(titles){const s=new Set(); titles=[...new Set(titles.filter(Boolean))];
+  for(let i=0;i<titles.length;i+=45){const ch=titles.slice(i,i+45), j=await api('tr',`action=query&redirects=1&prop=pageimages&piprop=name&titles=${encodeURIComponent(ch.join('|'))}`), q=j.query||{};
+    const fin=t=>{(q.normalized||[]).forEach(n=>{if(n.from===t)t=n.to});(q.redirects||[]).forEach(n=>{if(n.from===t)t=n.to});return t};
+    const has=new Set((q.pages||[]).filter(p=>p.pageimage).map(p=>p.title)); ch.forEach(t=>{if(has.has(fin(t)))s.add(t)})}
+  return s}
+// eser bağlantısı: Türkçe sayfada resim varsa tr, yoksa resimli İngilizce sayfa, o da yoksa alt (Commons) ya da WikiArt araması
+async function fixLinks(list){const s=await trImgSet(list.map(x=>x.tr)).catch(()=>null);
+  list.forEach(x=>{if(x.tr&&(!s||s.has(x.tr))) x.url=wpUrl('tr',x.tr); else if(x.en&&x.enImg) x.url=wpUrl('en',x.en); else if(x.alt) x.url=x.alt; else if(x.wa) x.url=waUrl(x.wa);
+    ['tr','en','enImg','alt','wa'].forEach(k=>delete x[k])}); return list}
 const wikiUrl=i=>i.tr?`https://tr.wikipedia.org/wiki/${encodeURIComponent(i.tr.replace(/ /g,'_'))}`:`https://en.wikipedia.org/wiki/${encodeURIComponent(i.en.replace(/ /g,'_'))}`;
 async function notableWorks(qid){
   const c=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${qid}&property=P800&format=json&origin=*`).then(r=>r.json());
@@ -349,15 +362,16 @@ async function notableWorks(qid){
   const j=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|sitelinks|claims&languages=tr|en&sitefilter=trwiki|enwiki&format=json&origin=*`).then(r=>r.json());
   return ids.map(id=>{const e=j.entities?.[id]; if(!e) return null; const f=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value; const sl=e.sitelinks||{};
     return {q:id,label:e.labels?.tr?.value||e.labels?.en?.value||id,img:f?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=360`:null,
-      url:sl.trwiki?`https://tr.wikipedia.org/wiki/${encodeURIComponent(sl.trwiki.title.replace(/ /g,'_'))}`:sl.enwiki?`https://en.wikipedia.org/wiki/${encodeURIComponent(sl.enwiki.title.replace(/ /g,'_'))}`:`https://www.wikidata.org/wiki/${id}`}}).filter(Boolean);
+      tr:sl.trwiki?.title||null,en:sl.enwiki?.title||null,enImg:!!f,alt:sl.trwiki||sl.enwiki?null:`https://www.wikidata.org/wiki/${id}`,url:sl.trwiki?`https://tr.wikipedia.org/wiki/${encodeURIComponent(sl.trwiki.title.replace(/ /g,'_'))}`:sl.enwiki?`https://en.wikipedia.org/wiki/${encodeURIComponent(sl.enwiki.title.replace(/ /g,'_'))}`:`https://www.wikidata.org/wiki/${id}`}}).filter(Boolean);
 }
 function loadArtist(a){return cached('a:'+a.id,async()=>{
   const r=await resolveTitles([a.wiki,...a.works]); const me=r[a.wiki];
   const sum=await summary(me,a.wiki).catch(()=>null);
   const works=[]; const sur=a.n.split(' ').slice(-1)[0];
   for(const t of a.works){let i=r[t]; if(!i||i.q===me?.q){i=await searchTitle(`${t.replace(/\s*\(.*\)/,'')} ${sur}`).catch(()=>null); if(i&&i.q===me?.q) i=null}
-    if(i&&!works.some(w=>w.q&&w.q===i.q)) works.push({q:i.q,label:i.tr||i.en,img:i.img,url:wikiUrl(i)});}
-  if(me?.q){const nw=await notableWorks(me.q).catch(()=>[]); nw.forEach(w=>{if(works.length<12&&!works.some(x=>x.q===w.q)) works.push(w)})}
+    if(i&&!works.some(w=>w.q&&w.q===i.q)) works.push({q:i.q,label:i.tr||i.en,img:i.img,url:wikiUrl(i),tr:i.tr,en:i.en,enImg:!!i.img,wa:`${t.replace(/\s*\(.*\)/,'')} ${a.n}`});}
+  if(me?.q){const nw=await notableWorks(me.q).catch(()=>[]); nw.forEach(w=>{if(works.length<12&&!works.some(x=>x.q===w.q)) works.push({...w,wa:`${w.label} ${a.n}`})})}
+  await fixLinks(works);
   return {me,sum,works};
 })}
 function loadMove(m){return cached('m:'+m.id,async()=>{
@@ -374,10 +388,11 @@ function loadTheme(t){return cached('t:'+t.id+':'+hsh(t.works.map(w=>w.t+(w.cq||
   const r=await resolveTitles(t.works.map(w=>w.t)); const out=[];
   for(const w of t.works){let i=r[w.t]; if(i&&norm(i.en)===norm(w.a.wiki)) i=null;
     const base=w.t.replace(/\s*\(.*\)/,'');
-    let x=i?{label:i.tr||i.en,img:i.img,url:wikiUrl(i)}:{label:base,img:null,url:null};
-    if(!x.img||w.cq?.startsWith('File:')){const c=await commons(w.cq||`${w.a.n} ${base}`).catch(()=>null); if(c){x.img=c.img; x.url=x.url||c.url}}
+    let x=i?{label:i.tr||i.en,img:i.img,url:wikiUrl(i),tr:i.tr,en:i.en,enImg:!!i.img}:{label:base,img:null,url:null};
+    if(!x.img||w.cq?.startsWith('File:')){const c=await commons(w.cq||`${w.a.n} ${base}`).catch(()=>null); if(c){x.img=c.img; x.url=x.url||c.url; x.alt=c.url}}
+    if(i) x.wa=`${base} ${w.a.n}`;
     out.push(x.url||x.img?x:null)}
-  return out})}
+  await fixLinks(out.filter(Boolean)); return out})}
 // ---------- panel ----------
 const pbody=$('#pbody'), panel=$('#panel');
 $('#pToggle').onclick=()=>{panel.classList.toggle('min');$('#pToggle').textContent=panel.classList.contains('min')?'▴':'▾'};
@@ -408,7 +423,7 @@ function panelA(a){
   loadArtist(a).then(d=>{ if(sel!==tok) return;
     $('#psum').outerHTML=sumHTML(d.sum);
     const img=d.sum?.img||d.me?.img; if(img) $('#pimg').src=img; else $('#pimg').style.display='none';
-    $('#pworks').innerHTML=d.works.length?d.works.map(w=>`<a class="work" href="${w.url}" target="_blank"><div class="im" style="${w.img?`background-image:url('${w.img}')`:''}">${w.img?'':'görsel yok'}</div>${esc(w.label)}</a>`).join(''):`<span class="muted">Eser bulunamadı. <a target="_blank" href="https://www.wikiart.org/en/search/${encodeURIComponent(a.n)}/1">WikiArt'ta ara →</a></span>`;
+    $('#pworks').innerHTML=d.works.length?d.works.map(w=>`<a class="work" href="${w.url}" target="_blank"><div class="im" style="${w.img?`background-image:url('${cssUrl(w.img)}')`:''}">${w.img?'':'görsel yok'}</div>${esc(w.label)}</a>`).join(''):`<span class="muted">Eser bulunamadı. <a target="_blank" href="https://www.wikiart.org/en/search/${encodeURIComponent(a.n)}/1">WikiArt'ta ara →</a></span>`;
   }).catch(()=>{if(sel!==tok) return; $('#psum').textContent='Vikipedi\'ye ulaşılamadı (internet bağlantısını kontrol et).'; $('#pworks').innerHTML='';});
 }
 function panelM(m){
@@ -431,7 +446,7 @@ function panelT(t){
     <div class="twork">${t.works.map((w,i)=>`<div class="tw"><a class="im" id="tw${i}" target="_blank" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(w.t)}"><span class="muted">yükleniyor…</span></a>
       <div class="tcap"><b>${i+1}. <span id="twl${i}">${esc(w.t.replace(/\s*\(.*\)/,''))}</span></b><br>${linkA(w.a)} · ${w.y}<br><span class="chip" style="--c:${col(w.a.m,48)};--cl:${col(w.a.m,85)}" data-m="${w.a.m.id}">${esc(w.a.m.n)}</span></div></div>`).join('')}</div>`;
   const tok=sel; loadTheme(t).then(r=>{if(sel!==tok) return; r.forEach((x,i)=>{const el=$('#tw'+i);
-    if(x){el.href=x.url; if(x.img){el.style.backgroundImage=`url('${x.img}')`;el.innerHTML=''} else el.innerHTML='<span class="muted">görsel yok</span>'; $('#twl'+i).textContent=x.label}
+    if(x){el.href=x.url; if(x.img){el.style.backgroundImage=`url('${cssUrl(x.img)}')`;el.innerHTML=''} else el.innerHTML='<span class="muted">görsel yok</span>'; $('#twl'+i).textContent=x.label}
     else el.innerHTML='<span class="muted">Vikipedi sayfası yok · Commons\'ta ara →</span>'})})
   .catch(()=>{if(sel===tok) t.works.forEach((w,i)=>$('#tw'+i).innerHTML='<span class="muted">Vikipedi\'ye ulaşılamadı</span>')});
 }
