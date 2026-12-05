@@ -440,9 +440,9 @@ refikanadol|Refik Anadol|1985||turk,cagdas|İstanbul 1985-2012;Los Angeles 2012-
 `;
 
 
-// TEMA (eser odaklı): id|başlık|kitap (1/0)|açıklama|eserler: sanatçıId~yıl~eser başlığı (en)~Commons arama sorgusu (isteğe bağlı);...
+// TEMA (eser odaklı): id|başlık|kitap (1/0)|açıklama|eserler: sanatçıId~yıl~eser başlığı (en)~Commons arama sorgusu ya da doğrudan dosya adı "File:..." (isteğe bağlı);...
 const THEMES_RAW = `
-europa|Europa'nın Kaçırılması|1|Zeus'un beyaz bir boğaya dönüşüp Fenike prensesi Europa'yı kaçırması: Rönesans'tan Rokoko'ya aynı mitin yorumları.|titian~1562~The Rape of Europa (Titian);veronese~1580~The Rape of Europa (Veronese)~Veronese Ratto di Europa;rubens~1629~The Rape of Europa (Rubens copy)~Peter Paul Rubens Rape of Europa;rembrandt~1632~The Abduction of Europa (Rembrandt);tiepolo~1721~The Rape of Europa (Tiepolo)~Rape of Europa Tiepolo Accademia;boucher~1747~The Rape of Europa (Boucher)~François Boucher Rape of Europa 1747
+europa|Europa'nın Kaçırılması|1|Zeus'un beyaz bir boğaya dönüşüp Fenike prensesi Europa'yı kaçırması: Rönesans'tan Rokoko'ya aynı mitin yorumları.|titian~1562~The Rape of Europa (Titian);veronese~1580~The Rape of Europa (Veronese)~Veronese Ratto di Europa;rubens~1629~The Rape of Europa (Rubens copy)~File:Rubens - El rapto de Europa.jpg;rembrandt~1632~The Abduction of Europa (Rembrandt);tiepolo~1721~The Rape of Europa (Tiepolo)~Rape of Europa Tiepolo Accademia;boucher~1747~The Rape of Europa (Boucher)~François Boucher Rape of Europa 1747
 seneca|Bir Filozof, İki Resim: Seneca'nın İntiharı|1|Nero'nun emriyle damarlarını kesen Stoacı filozof Seneca: Barok bir dram ve Neoklasik bir erdem sahnesi.|rubens~1613~The Death of Seneca (Rubens)~Dying Seneca Rubens;david~1773~The Death of Seneca (David)
 istanbul|Bir Şehir, Beş Resim: İstanbul|1|İstanbul'u resmeden ressamlardan bir seçki. Not: kitaptaki beş resmin listesi elimde değil; bu seçimi ben yaptım, yıllar yaklaşıktır.|aivazovsky~1856~View of Constantinople and the Bosphorus~Aivazovsky View of Constantinople and the Bosphorus;hocaalirıza~1900~İstanbul (Hoca Ali Rıza)~Hoca Ali Rıza Istanbul Google Art Project;zonaro~1901~The Ertuğrul Cavalry Regiment on Galata Bridge~Ertugrul Cavalry Regiment crossing the Galata Bridge;osmanhamdi~1906~The Tortoise Trainer;signac~1907~View of the Golden Horn (Signac)~Signac View of the Golden Horn
 samson|Samson ve Delilah|1|Gücünü saçlarından alan Samson'un Delilah tarafından ele verilmesi; Barok'tan Akademik resme.|rubens~1610~Samson and Delilah (Rubens);vandyck~1630~Samson and Delilah (van Dyck, Vienna);rembrandt~1636~The Blinding of Samson;solomon~1887~Samson (Solomon)~Solomon J Solomon Samson
@@ -592,7 +592,8 @@ function drawSel(){
 }
 
 // ---------- Wikipedia / Wikidata ----------
-const memo={}; const LS='artistory:v1:';
+const memo={}; const LS='artezian:v1:';
+try{Object.keys(localStorage).filter(k=>/^\w+:v\d+:/.test(k)&&!k.startsWith(LS)).forEach(k=>localStorage.removeItem(k))}catch(e){} // eski önbellek anahtarlarını temizle
 async function cached(key,fn){
   if(memo[key]) return memo[key];
   try{const v=localStorage.getItem(LS+key); if(v){const j=JSON.parse(v); if(Date.now()-j.t<2592e6) return memo[key]=Promise.resolve(j.v)}}catch(e){}
@@ -643,14 +644,15 @@ function loadMove(m){return cached('m:'+m.id,async()=>{
   const r=await resolveTitles([m.w]); return {sum:await summary(r[m.w],m.w)};
 })}
 
-async function commons(q){const j=await fetch(`https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&generator=search&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=360&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}`).then(r=>r.json());
+async function commons(q){const sel=q.startsWith('File:')?`titles=${encodeURIComponent(q)}`:`generator=search&gsrnamespace=6&gsrlimit=1&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}`;
+  const j=await fetch(`https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&prop=imageinfo&iiprop=url&iiurlwidth=360&${sel}`).then(r=>r.json());
   const p=(j.query?.pages||[])[0], ii=p?.imageinfo?.[0]; return ii?{img:ii.thumburl,url:ii.descriptionurl}:null}
 function loadTheme(t){return cached('t:'+t.id,async()=>{
   const r=await resolveTitles(t.works.map(w=>w.t)); const out=[];
   for(const w of t.works){let i=r[w.t]; if(i&&norm(i.en)===norm(w.a.wiki)) i=null;
     const base=w.t.replace(/\s*\(.*\)/,'');
     let x=i?{label:i.tr||i.en,img:i.img,url:wikiUrl(i)}:{label:base,img:null,url:null};
-    if(!x.img){const c=await commons(w.cq||`${w.a.n} ${base}`).catch(()=>null); if(c){x.img=c.img; x.url=x.url||c.url}}
+    if(!x.img||w.cq?.startsWith('File:')){const c=await commons(w.cq||`${w.a.n} ${base}`).catch(()=>null); if(c){x.img=c.img; x.url=x.url||c.url}}
     out.push(x.url||x.img?x:null)}
   return out})}
 // ---------- panel ----------
