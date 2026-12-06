@@ -115,6 +115,7 @@ function update(){
     const names=dom.slice(0,3).map(a=>esc(a.n)); p.nm.innerHTML=`<b>${esc(c)}</b> <i>${names.join(', ')}${list.length>3?` +${list.length-3}`:''}</i>`;
     p.el.classList.remove('off'); p.el.classList.toggle('nolbl',rank.indexOf(c)>=K);
     p.el.style.zIndex=1000-rank.indexOf(c)});
+  declutter(rank);
   const ms=M.filter(m=>m.s<=year+w/2&&m.e>=year-w/2).sort((a,b)=>a.s-b.s);
   $('#info').innerHTML=`<span>${nArt.size} sanatçı · ${g.size} şehir</span>`+ms.slice(0,6).map(m=>`<span class="mc" style="--c:${col(m,48)};--cl:${col(m,88)}">${esc(m.n)}</span>`).join('');
   if(cur) openSheet(cur,true);
@@ -129,6 +130,13 @@ function openSheet(c,keep){
 }
 $('#sx').onclick=()=>{cur=null;$('#sheet').classList.remove('open')};
 map.on('click',()=>{cur=null;$('#sheet').classList.remove('open')});
+function declutter(rank){ const kept=[];
+  rank.forEach(c=>{const p=pins[c]; if(!p||p.el.classList.contains('off')) return;
+    const pt=map.latLngToContainerPoint(GEO[c]), r=parseFloat(p.el.style.getPropertyValue('--r'))||10, w=p.nm.offsetWidth||120, h=p.nm.offsetHeight||18;
+    const box={x1:pt.x-r,y1:pt.y-r,x2:pt.x+r+5+w,y2:pt.y+Math.max(r,h/2)}, dotBox={x1:pt.x-r,y1:pt.y-r,x2:pt.x+r,y2:pt.y+r};
+    const hit=(a,b)=>a.x1<b.x2&&b.x1<a.x2&&a.y1<b.y2&&b.y1<a.y2;
+    const show=!p.el.classList.contains('nolbl')&&!kept.some(k=>hit({x1:pt.x+r+5,y1:pt.y-h/2,x2:box.x2,y2:pt.y+h/2},k));
+    p.el.classList.toggle('nolbl',!show); kept.push(show?{x1:pt.x-r,y1:pt.y-h/2,x2:box.x2,y2:pt.y+h/2}:dotBox)})}
 map.on('zoomend',update);
 $('#yr').oninput=update; $('#win').onchange=update; $('#fW').onchange=update;
 let tm=null; $('#play').onclick=()=>{ if(tm){clearInterval(tm);tm=null;$('#play').textContent='▶';return} $('#play').textContent='❚❚';
