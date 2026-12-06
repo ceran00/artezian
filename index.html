@@ -16,8 +16,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#f5f0e6">
 <script>try{var t=localStorage.getItem('artezian:v1:theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script src="i18n/core.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f5f0e6;--paper2:#ece5d6;--ink:#2a2620;--muted:#7a7266;--line:#d9d0bf;--accent:#8a3b12;--rowH:20px;
   --field:#fffdf8;--hover:#fff;--hoverLine:#c8bca6;--panel:#fbf8f1;--fade:rgba(245,240,230,0);--xlbl:#5e574c;--dot:#999;--h3:#4a4237;--hatch:rgba(255,255,255,.5);--ytLine:#e3a39a;--ytBg:#fff3f1;--cur:rgba(138,59,18,.35);color-scheme:light}
@@ -26,10 +27,23 @@
 .logo .dk{display:none}
 :root[data-theme=dark] .logo .lt{display:none}
 :root[data-theme=dark] .logo .dk{display:block}
-#themeBtn{min-width:34px;justify-content:center}
+#themeBtn,#langBtn{min-width:34px;justify-content:center}
+#langBtn .lc{font-weight:600;font-size:12px}
+#lpop{display:none;position:absolute;z-index:61;top:100%;right:10px;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);min-width:200px}
+#lpop.open{display:block}
+#lpop .lopt{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;border:0;background:none;padding:8px 10px;border-radius:6px;font-size:14px}
+#lpop .lopt span{color:var(--muted);font-size:11px}
+#lpop .lopt:hover{background:var(--hover)}
+#lpop .lopt.on{background:var(--paper2);font-weight:600}
+/* Arapça: yazı sağdan sola, ama zaman çizelgesi (yıllar soldan sağa) yönünü korur */
+#sw,#scroller,#inner,#axis{direction:ltr}
+html[dir=rtl] #fpop,html[dir=rtl] #lpop{right:auto;left:10px}
+html[dir=rtl] #pToggle{right:auto;left:12px}
+html[dir=rtl] #cursorLbl{direction:ltr}
+html[lang=ar],html[lang=ar] *{font-family:'Noto Sans Arabic',Inter,system-ui,sans-serif !important}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif}
-#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+#app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
 #sw{position:relative;min-height:0;overflow:hidden}
 #scroller{height:100%}
 #zc{display:none}
@@ -144,9 +158,10 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
   header .sub,header .zh{display:none}
   .grow{flex:1 1 0}
   header .bt{display:none}
-  #themeBtn,#fsBtn,#fbtn,#mapBtn{min-width:44px;min-height:44px;justify-content:center}
-  #q{order:5;flex:1 1 140px;width:auto;font-size:16px;padding:8px 10px;min-height:44px}
-  #theme{order:6;flex:1 1 140px;max-width:none;font-size:16px;padding:8px;min-height:44px}
+  #themeBtn,#langBtn,#fsBtn,#fbtn,#mapBtn{min-width:44px;min-height:44px;justify-content:center}
+  #lpop{right:5px}html[dir=rtl] #lpop{right:auto;left:5px}
+  #q{order:5;flex:1 1 140px;min-width:0;width:auto;font-size:16px;padding:8px 10px;min-height:44px}
+  #theme{order:6;flex:1 1 140px;min-width:0;max-width:none;font-size:16px;padding:8px;min-height:44px;text-overflow:ellipsis}
   header .tog{order:7;flex:1 1 100%;font-size:13px;gap:16px}
   header .tog input{width:20px;height:20px}
   header.compact #q,header.compact #theme,header.compact .tog{display:none}
@@ -181,17 +196,18 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
   <datalist id="names"></datalist>
   <select id="theme"><option value="">🖼 Temalar (eserler)…</option></select>
   <div class="tog">
-    <label><input type="checkbox" id="tRel" checked> İlişkiler</label>
-    <label><input type="checkbox" id="tCol" checked> Aynı yer/zaman</label>
+    <label><input type="checkbox" id="tRel" checked> <span id="tRelL">İlişkiler</span></label>
+    <label><input type="checkbox" id="tCol" checked> <span id="tColL">Aynı yer/zaman</span></label>
   </div>
   <button id="fbtn" title="Süzgeçler">⚲<span class="bt"> Süzgeç</span><span id="fcnt"></span></button><a class="btn" id="mapBtn" href="map.html" title="Harita görünümü">🗺<span class="bt"> Harita</span></a>
-  <button class="zh zOut" title="Uzaklaştır">−</button><button class="zh zIn" title="Yakınlaştır">+</button><button class="zh zFit" title="Tümünü göster">Tümü</button><button id="fsBtn" title="Tam ekran çizelge">⛶</button><button id="themeBtn" title="Koyu / açık tema"></button>
+  <button class="zh zOut" title="Uzaklaştır">−</button><button class="zh zIn" title="Yakınlaştır">+</button><button class="zh zFit" title="Tümünü göster">Tümü</button><button id="fsBtn" title="Tam ekran çizelge">⛶</button><button id="themeBtn" title="Koyu / açık tema"></button><button id="langBtn" title="Dil" aria-haspopup="true"><span aria-hidden="true">🌐</span><b class="lc">TR</b></button>
+  <div id="lpop"></div>
   <div id="fpop">
-    <div class="fh">Akım</div><select id="fM"><option value="">Tümü</option></select>
-    <div class="fh">Şehir (yaşadığı yer)</div><select id="fC"><option value="">Tümü</option></select>
-    <label class="r"><input type="checkbox" id="fW"> Kadın sanatçılar</label>
-    <label class="r"><input type="checkbox" id="fB"> 📖 Umberto Arte kitabında</label>
-    <label class="r"><input type="checkbox" id="fY"> ▶ Eller Kadir Kıymet Bilmiyor videosu var</label>
+    <div class="fh" id="fhM">Akım</div><select id="fM"><option value="">Tümü</option></select>
+    <div class="fh" id="fhC">Şehir (yaşadığı yer)</div><select id="fC"><option value="">Tümü</option></select>
+    <label class="r"><input type="checkbox" id="fW"> <span id="fWL">Kadın sanatçılar</span></label>
+    <label class="r"><input type="checkbox" id="fB"> <span id="fBL">📖 Umberto Arte kitabında</span></label>
+    <label class="r"><input type="checkbox" id="fY"> <span id="fYL">▶ Eller Kadir Kıymet Bilmiyor videosu var</span></label>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="muted" id="fres"></span><button id="fClr">Temizle</button></div>
   </div>
 </header>
@@ -214,15 +230,15 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
 const MOB=matchMedia('(max-width:760px)').matches;
 const MIN=1230, MAX=2030, NOW=2026, REF=5, HEAD=MOB?28:24, ROW=MOB?25:20, PAD=10, GAP=12, CH=MOB?7.6:6.4, AH=MOB?19:15;
 let ppy=5;
-const REL={u:['Hocası','Öğrencisi','#b5651d'],f:['Arkadaşı','Arkadaşı','#2e7d5b'],r:['Rakibi','Rakibi','#c0392b'],e:['Etkilendiği','Etkilediği','#6c5ce7'],a:['Ailesi / partneri','Ailesi / partneri','#c79200'],c:['Birlikte çalıştı','Birlikte çalıştı','#1f6f8b'],p:['Hamisi','Himaye ettiği','#8e6c3a']};
+const REL={u:['relU1','relU2','#b5651d'],f:['relF','relF','#2e7d5b'],r:['relR','relR','#c0392b'],e:['relE1','relE2','#6c5ce7'],a:['relA','relA','#c79200'],c:['relC','relC','#1f6f8b'],p:['relP1','relP2','#8e6c3a']};
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // ---------- veri ----------
 const M=[], MB={}, A=[], AB={};
-MOVEMENTS_RAW.trim().split('\n').forEach(l=>{const [id,n,s,e,h,w,d,yt]=l.split('|');const m={id,n,s:+s,e:+e,h:+h,w,d,yt:yt?yt.split(','):[],arts:[],sec:[]};M.push(m);MB[id]=m});
+MOVEMENTS_RAW.trim().split('\n').forEach(l=>{const [id,n,s,e,h,w,d,yt]=l.split('|');const m={id,n,n0:n,s:+s,e:+e,h:+h,w,d,d0:d,yt:yt?yt.split(','):[],arts:[],sec:[]};M.push(m);MB[id]=m});
 ARTISTS_RAW.trim().split('\n').forEach(l=>{
   const [id,n,b,d,ms,pl,rl,wk,wiki,yt,fl]=l.split('|');
-  const a={id,n,approx:b.startsWith('~'),b:parseInt(b.replace('~','')),d:d?+d:null,ms:ms.split(','),
+  const a={id,n,n0:n,approx:b.startsWith('~'),b:parseInt(b.replace('~','')),d:d?+d:null,ms:ms.split(','),
     places:(pl||'').split(';').filter(Boolean).map(s=>{const m=s.match(/^(.*)\s(\d{3,4})-(\d{4})$/);return m?{c:m[1].trim(),f:+m[2],t:+m[3]}:null}).filter(Boolean),
     rels:(rl||'').split(',').filter(Boolean).map(s=>s.split(':')),works:(wk||'').split(';').filter(Boolean),wiki:wiki||n,yt:yt||'',x:fl==='x',bk:BOOK_IDS.includes(id)};
   a.f=FEMALE_IDS.includes(id); a.end=a.d??NOW; a.m=MB[a.ms[0]]; A.push(a); AB[id]=a;
@@ -231,10 +247,10 @@ ARTISTS_RAW.trim().split('\n').forEach(l=>{
 A.forEach(a=>a.rels=a.rels.filter(([t])=>AB[t]));
 const T=[], TB={};
 THEMES_RAW.trim().split('\n').forEach(l=>{const [id,n,bk,d,ws]=l.split('|');
-  const t={id,n,bk:!!bk&&bk!=='0',src:bk&&bk!=='0'?bk:null,d,works:ws.split(';').map(s=>{const [ai,y,ti,cq]=s.split('~');return {a:AB[ai],y:+y,t:ti,cq}}).filter(w=>w.a).sort((p,q)=>p.y-q.y)};T.push(t);TB[id]=t});
+  const t={id,n,n0:n,d0:d,bk:!!bk&&bk!=='0',src:bk&&bk!=='0'?bk:null,d,works:ws.split(';').map(s=>{const [ai,y,ti,cq]=s.split('~');return {a:AB[ai],y:+y,t:ti,cq}}).filter(w=>w.a).sort((p,q)=>p.y-q.y)};T.push(t);TB[id]=t});
 let DARK=document.documentElement.dataset.theme==='dark';
 // koyu temada açıklık tersine çevrilir: açık dolgu koyulaşır, koyu yazı açılır
-const col=(m,l=50,al=1)=>`hsla(${m.h},${m.id==='turk'?60:45}%,${DARK?Math.max(22,104-l):l}%,${DARK?Math.min(1,al*1.3):al})`;
+const col=(m,l=50,al=1)=>`hsla(${m.hue},${m.id==='turk'?60:45}%,${DARK?Math.max(22,104-l):l}%,${DARK?Math.min(1,al*1.3):al})`;
 const C=()=>DARK?{acc:'#e0874f',paper:'#171b22',grid:'rgba(220,210,190,',coloc:'#9aa0a8',hl:'#9aa0a8'}:{acc:'#8a3b12',paper:'#f5f0e6',grid:'rgba(60,40,10,',coloc:'#6f685c',hl:'#888'};
 
 // ---------- yerleşim (yıl uzayında, zoomdan bağımsız) ----------
@@ -254,27 +270,38 @@ function layout(){
   A.forEach(a=>a.y=a.m.y+HEAD+a.row*ROW);
   return Math.max(...M.map(m=>m.y+m.h))+40;
 }
-const H=layout();
+let H=layout(); M.forEach(m=>m.hue=m.h); // renk tonu: ilk (Türkçe) yerleşimin yüksekliği; canlıdaki görünüm korunur ve dilden bağımsız kalır
 
 // ---------- DOM ----------
 const inner=$('#inner'), scroller=$('#scroller'), svg=$('#lines');
-inner.style.height=H+'px';
-M.forEach(m=>{
-  const el=document.createElement('div'); el.className='cloud'; m.el=el;
-  el.style.top=m.y+'px'; el.style.height=m.h+'px';
-  el.innerHTML=`<div class="core"></div><div class="mhead"><b>${esc(m.n)}</b><i>${m.s}–${m.e>=NOW?'günümüz':m.e}</i></div>`;
-  el.querySelector('.mhead').onclick=e=>{e.stopPropagation();selectM(m)};
-  inner.appendChild(el);
-});
-A.forEach(a=>{
-  const el=document.createElement('div'); el.className='art'+(a.x?' x':''); a.el=el;
-  el.style.top=a.y+'px';
-  el.title=`${a.n} (${a.approx?'~':''}${a.b}–${a.d??''})${a.x?' · yazar/düşünür/hami':''}`;
-  el.innerHTML=`<div class="life${a.d?'':' alive'}"></div><span class="lbl">${esc(a.n)}${a.bk?'<span class="bk" title="Umberto Arte kitabında">📖</span>':''}</span>`;
-  el.onclick=e=>{e.stopPropagation(); if(!dragged) selectA(a)};
-  el.onmouseenter=()=>{if(sel?.t==='a'&&sel.col.some(c=>c.o===a)){hoverCol=a;drawSel()}}; el.onmouseleave=()=>{if(hoverCol===a){hoverCol=null;drawSel()}};
-  inner.appendChild(el);
-});
+const P=()=>I18N[LANG]||{};
+// görünen adlar: dil paketi veri adlarının üstüne yazar (n0/d0 = Türkçe özgün)
+function applyNames(){
+  M.forEach(m=>{const v=P().m?.[m.id]; m.n=v?v[0]:m.n0; m.d=v?v[1]:m.d0});
+  A.forEach(a=>{a.n=P().a?.[a.id]||a.n0});
+  T.forEach(t=>{const v=P().t?.[t.id]; t.n=v?v[0]:t.n0; t.d=v?v[1]:t.d0});
+}
+function build(){
+  inner.querySelectorAll('.cloud,.art').forEach(e=>e.remove());
+  H=layout(); inner.style.height=H+'px';
+  M.forEach(m=>{
+    const el=document.createElement('div'); el.className='cloud'; m.el=el;
+    el.style.top=m.y+'px'; el.style.height=m.h+'px';
+    el.innerHTML=`<div class="core"></div><div class="mhead"><b>${esc(m.n)}</b><i>${m.s}–${m.e>=NOW?tx('present'):m.e}</i></div>`;
+    el.querySelector('.mhead').onclick=e=>{e.stopPropagation();selectM(m)};
+    inner.appendChild(el);
+  });
+  A.forEach(a=>{
+    const el=document.createElement('div'); el.className='art'+(a.x?' x':''); a.el=el;
+    el.style.top=a.y+'px';
+    el.title=`${a.n} (${a.approx?'~':''}${a.b}–${a.d??''})${a.x?' · '+tx('writerTip'):''}`;
+    el.innerHTML=`<div class="life${a.d?'':' alive'}"></div><span class="lbl">${esc(a.n)}${a.bk?`<span class="bk" title="${esc(tx('bookTip'))}">📖</span>`:''}</span>`;
+    el.onclick=e=>{e.stopPropagation(); if(!dragged) selectA(a)};
+    el.onmouseenter=()=>{if(sel?.t==='a'&&sel.col.some(c=>c.o===a)){hoverCol=a;drawSel()}}; el.onmouseleave=()=>{if(hoverCol===a){hoverCol=null;drawSel()}};
+    inner.appendChild(el);
+  });
+  paint();
+}
 function paint(){
   M.forEach(m=>{const el=m.el, span=m.x2-m.x1, p1=(m.s-m.x1)/span*100, p2=(m.e-m.x1)/span*100;
     el.style.setProperty('--c',col(m,48)); el.style.setProperty('--cd',col(m,30));
@@ -282,9 +309,6 @@ function paint(){
     el.style.boxShadow=`0 0 22px 6px ${col(m,65,.12)}`});
   A.forEach(a=>{a.el.style.setProperty('--c',col(a.m,45)); a.el.style.setProperty('--cl',col(a.m,80))});
 }
-paint();
-$('#theme').innerHTML+=T.map(t=>`<option value="${t.id}">${t.bk?'📖 ':''}${esc(t.n)}</option>`).join('');
-$('#names').innerHTML=[...A.map(a=>a.n),...M.map(m=>m.n),...T.map(t=>t.n)].map(n=>`<option value="${esc(n)}">`).join('');
 
 const X=y=>(y-MIN)*ppy;
 function render(){
@@ -301,7 +325,7 @@ function render(){
 }
 
 // ---------- kesişimler ----------
-const norm=s=>s.toLocaleLowerCase('tr');
+const norm=s=>s.toLocaleLowerCase('tr'), sn=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,''); // sn: aksan duyarsız arama
 function coloc(a){
   const out=new Map();
   A.forEach(o=>{ if(o===a) return;
@@ -311,8 +335,8 @@ function coloc(a){
   return [...out].map(([o,l])=>({o,l})).sort((x,y)=>x.l[0].s-y.l[0].s);
 }
 function relations(a){
-  const r=[]; a.rels.forEach(([t,k])=>r.push({o:AB[t],k,lbl:REL[k][0]}));
-  A.forEach(o=>o.rels.forEach(([t,k])=>{if(t===a.id&&!r.some(x=>x.o===o)) r.push({o,k,lbl:REL[k][1]})}));
+  const r=[]; a.rels.forEach(([t,k])=>r.push({o:AB[t],k,lbl:tx(REL[k][0])}));
+  A.forEach(o=>o.rels.forEach(([t,k])=>{if(t===a.id&&!r.some(x=>x.o===o)) r.push({o,k,lbl:tx(REL[k][1])})}));
   return r;
 }
 
@@ -329,6 +353,9 @@ function selectA(a,scroll){
 function selectT(t){clearSel();sel={t:'t',o:t};inner.classList.add('dim');
   t.works.forEach(w=>{w.a.el.classList.add('hl');w.a.el.style.setProperty('--hc',C().acc)});
   drawSel(); const w0=t.works[0]; scroller.scrollTo({left:X(w0.y)-120,top:Math.min(...t.works.map(w=>w.a.y))-120,behavior:'smooth'}); $('#theme').value=t.id; panelT(t)}
+function reselect(){const s=sel; if(!s){intro();return}
+  if(s.t==='a') selectA(s.o); else if(s.t==='m') selectM(s.o);
+  else {const l=scroller.scrollLeft,tp=scroller.scrollTop; selectT(s.o); scroller.scrollTo({left:l,top:tp,behavior:'instant'})}}
 function selectM(m,scroll){clearSel();sel={t:'m',o:m};m.el.classList.add('sel');drawSel();if(scroll)scrollTo(m.s,m.y);panelM(m)}
 function scrollTo(year,y){scroller.scrollTo({left:X(year)-scroller.clientWidth*.35,top:y-scroller.clientHeight*.35,behavior:'smooth'})}
 function drawSel(){
@@ -354,69 +381,71 @@ function drawSel(){
 }
 
 // ---------- Wikipedia / Wikidata ----------
-const memo={}; const LS='artezian:v1:', DV='d2:'; // DV: veri biçimi değişince artır, eski kayıtlar silinir
-try{Object.keys(localStorage).filter(k=>/^\w+:v\d+:/.test(k)&&(!k.startsWith(LS)||(k!==LS+'theme'&&!k.startsWith(LS+DV)))).forEach(k=>localStorage.removeItem(k))}catch(e){} // eski önbellek anahtarlarını temizle
+// Bağlantı ve özetler seçili dilin Vikipedi'sine gider; o dilde sayfa (ya da resim) yoksa İngilizce'ye düşer.
+const memo={}; const LS='artezian:v1:', DV='d3:'; // DV: veri biçimi değişince artır, eski kayıtlar silinir
+try{Object.keys(localStorage).filter(k=>/^\w+:v\d+:/.test(k)&&(!k.startsWith(LS)||(k!==LS+'theme'&&k!==LS+'lang'&&!k.startsWith(LS+DV)))).forEach(k=>localStorage.removeItem(k))}catch(e){} // eski önbellek anahtarlarını temizle
 async function cached(key,fn){
-  if(memo[key]) return memo[key];
-  key=DV+key; try{const v=localStorage.getItem(LS+key); if(v){const j=JSON.parse(v); if(Date.now()-j.t<2592e6) return memo[key]=Promise.resolve(j.v)}}catch(e){}
+  key=DV+LANG+':'+key; if(memo[key]) return memo[key];
+  try{const v=localStorage.getItem(LS+key); if(v){const j=JSON.parse(v); if(Date.now()-j.t<2592e6) return memo[key]=Promise.resolve(j.v)}}catch(e){}
   return memo[key]=fn().then(v=>{try{localStorage.setItem(LS+key,JSON.stringify({t:Date.now(),v}))}catch(e){}return v}).catch(e=>{delete memo[key];throw e});
 }
 const api=(lang,q)=>fetch(`https://${lang}.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&${q}`).then(r=>r.json());
-const PROPS='prop=pageprops|pageimages|langlinks&ppprop=wikibase_item&piprop=thumbnail&pithumbsize=360&lllang=tr&lllimit=max';
-function pageInfo(p){return p&&!p.missing?{en:p.title,tr:(p.langlinks||[])[0]?.title||null,q:p.pageprops?.wikibase_item||null,img:p.thumbnail?.source||null}:null}
+const props=()=>'prop=pageprops|pageimages'+(LANG!=='en'?'|langlinks':'')+'&ppprop=wikibase_item&piprop=thumbnail&pithumbsize=360'+(LANG!=='en'?`&lllang=${LANG}&lllimit=max`:'');
+function pageInfo(p){return p&&!p.missing?{en:p.title,loc:(p.langlinks||[])[0]?.title||null,q:p.pageprops?.wikibase_item||null,img:p.thumbnail?.source||null}:null}
 async function resolveTitles(titles){
   const out={}; for(let i=0;i<titles.length;i+=45){
-    const ch=titles.slice(i,i+45), j=await api('en',`action=query&redirects=1&${PROPS}&titles=${encodeURIComponent(ch.join('|'))}`);
+    const ch=titles.slice(i,i+45), j=await api('en',`action=query&redirects=1&${props()}&titles=${encodeURIComponent(ch.join('|'))}`);
     const map={}; ch.forEach(t=>map[t]=t); const q=j.query||{};
     (q.normalized||[]).forEach(n=>{for(const k in map) if(map[k]===n.from) map[k]=n.to});
     (q.redirects||[]).forEach(n=>{for(const k in map) if(map[k]===n.from) map[k]=n.to});
     ch.forEach(t=>out[t]=pageInfo((q.pages||[]).find(p=>p.title===map[t])));
   } return out;
 }
-async function searchTitle(s){const j=await api('en',`action=query&generator=search&gsrsearch=${encodeURIComponent(s)}&gsrlimit=1&gsrnamespace=0&${PROPS}`);return pageInfo((j.query?.pages||[])[0])}
-async function summary(info,fallbackTitle){
-  const tryLang=async(lang,t)=>{const j=await api(lang,`action=query&redirects=1&prop=extracts|pageimages&exintro=1&explaintext=1&exchars=1100&piprop=thumbnail&pithumbsize=360&titles=${encodeURIComponent(t)}`);
-    const p=(j.query?.pages||[])[0]; if(!p||p.missing||!p.extract) return null;
-    const text=p.extract.replace(/\s*\((telaffuz|pronounced|IPA)[^)]*?(?=\s[A-ZÇĞİÖŞÜ])/g,' —').replace(/—\s*\)/g,'—').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim();
-    return {lang,text,img:p.thumbnail?.source,url:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g,'_'))}`}};
-  if(info?.tr){const s=await tryLang('tr',info.tr); if(s&&s.text.length>80) return s}
-  return (info?.en&&await tryLang('en',info.en))||(fallbackTitle&&await tryLang('en',fallbackTitle));
-}
+async function searchTitle(s){const j=await api('en',`action=query&generator=search&gsrsearch=${encodeURIComponent(s)}&gsrlimit=1&gsrnamespace=0&${props()}`);return pageInfo((j.query?.pages||[])[0])}
 const wpUrl=(l,t)=>`https://${l}.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g,'_'))}`;
+async function wpExtract(lang,t){const j=await api(lang,`action=query&redirects=1&prop=extracts|pageimages&exintro=1&explaintext=1&exchars=1100&piprop=thumbnail&pithumbsize=360&titles=${encodeURIComponent(t)}`);
+  const p=(j.query?.pages||[])[0]; if(!p||p.missing||!p.extract) return null;
+  const text=p.extract.replace(/\s*\((telaffuz|pronounced|IPA)[^)]*?(?=\s[A-ZÇĞİÖŞÜ])/g,' —').replace(/—\s*\)/g,'—').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim();
+  return {lang,text,img:p.thumbnail?.source,url:wpUrl(lang,p.title)}}
+async function summary(info,fallbackTitle){
+  if(info?.loc){const s=await wpExtract(LANG,info.loc); if(s&&s.text.length>80) return s}
+  return (info?.en&&await wpExtract('en',info.en))||(fallbackTitle&&await wpExtract('en',fallbackTitle));
+}
 const waUrl=s=>`https://www.wikiart.org/en/search/${encodeURIComponent(s)}/1`;
 const cssUrl=u=>u.replace(/['"()\s\\]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')); // parantez/kesme işaretli dosya adları url('...') içinde kırılmasın
-// Türkçe sayfalardan hangilerinin başında görsel var? (pageimages)
-async function trImgSet(titles){const s=new Set(); titles=[...new Set(titles.filter(Boolean))];
-  for(let i=0;i<titles.length;i+=45){const ch=titles.slice(i,i+45), j=await api('tr',`action=query&redirects=1&prop=pageimages&piprop=name&titles=${encodeURIComponent(ch.join('|'))}`), q=j.query||{};
+// Seçili dildeki sayfalardan hangilerinin başında görsel var? (pageimages)
+async function locImgSet(titles){const s=new Set(); titles=[...new Set(titles.filter(Boolean))];
+  for(let i=0;i<titles.length;i+=45){const ch=titles.slice(i,i+45), j=await api(LANG,`action=query&redirects=1&prop=pageimages&piprop=name&titles=${encodeURIComponent(ch.join('|'))}`), q=j.query||{};
     const fin=t=>{(q.normalized||[]).forEach(n=>{if(n.from===t)t=n.to});(q.redirects||[]).forEach(n=>{if(n.from===t)t=n.to});return t};
     const has=new Set((q.pages||[]).filter(p=>p.pageimage).map(p=>p.title)); ch.forEach(t=>{if(has.has(fin(t)))s.add(t)})}
   return s}
-// eser bağlantısı: Türkçe sayfada resim varsa tr, yoksa resimli İngilizce sayfa, o da yoksa alt (Commons) ya da WikiArt araması
-async function fixLinks(list){const s=await trImgSet(list.map(x=>x.tr)).catch(()=>null);
-  list.forEach(x=>{if(x.tr&&(!s||s.has(x.tr))) x.url=wpUrl('tr',x.tr); else if(x.en&&x.enImg) x.url=wpUrl('en',x.en); else if(x.alt) x.url=x.alt; else if(x.wa) x.url=waUrl(x.wa);
-    ['tr','en','enImg','alt','wa'].forEach(k=>delete x[k])}); return list}
-const wikiUrl=i=>i.tr?`https://tr.wikipedia.org/wiki/${encodeURIComponent(i.tr.replace(/ /g,'_'))}`:`https://en.wikipedia.org/wiki/${encodeURIComponent(i.en.replace(/ /g,'_'))}`;
+// eser bağlantısı: seçili dilde sayfa varsa ve resmi varsa o dil, yoksa resimli İngilizce sayfa, o da yoksa alt (Commons) ya da WikiArt araması
+async function fixLinks(list){const s=LANG==='en'?null:await locImgSet(list.map(x=>x.loc)).catch(()=>null);
+  list.forEach(x=>{if(x.loc&&(!s||s.has(x.loc))) x.url=wpUrl(LANG,x.loc); else if(x.en&&x.enImg) x.url=wpUrl('en',x.en); else if(x.alt) x.url=x.alt; else if(x.wa) x.url=waUrl(x.wa);
+    ['loc','en','enImg','alt','wa','labelEn'].forEach(k=>delete x[k])}); return list}
+const wikiUrl=i=>i.loc?wpUrl(LANG,i.loc):wpUrl('en',i.en);
 async function notableWorks(qid){
   const c=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${qid}&property=P800&format=json&origin=*`).then(r=>r.json());
   const ids=(c.claims?.P800||[]).map(x=>x.mainsnak?.datavalue?.value?.id).filter(Boolean).slice(0,10);
   if(!ids.length) return [];
-  const j=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|sitelinks|claims&languages=tr|en&sitefilter=trwiki|enwiki&format=json&origin=*`).then(r=>r.json());
-  return ids.map(id=>{const e=j.entities?.[id]; if(!e) return null; const f=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value; const sl=e.sitelinks||{};
-    return {q:id,label:e.labels?.tr?.value||e.labels?.en?.value||id,img:f?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=360`:null,
-      tr:sl.trwiki?.title||null,en:sl.enwiki?.title||null,enImg:!!f,alt:sl.trwiki||sl.enwiki?null:`https://www.wikidata.org/wiki/${id}`,url:sl.trwiki?`https://tr.wikipedia.org/wiki/${encodeURIComponent(sl.trwiki.title.replace(/ /g,'_'))}`:sl.enwiki?`https://en.wikipedia.org/wiki/${encodeURIComponent(sl.enwiki.title.replace(/ /g,'_'))}`:`https://www.wikidata.org/wiki/${id}`}}).filter(Boolean);
+  const sw=LANG+'wiki';
+  const j=await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|sitelinks|claims&languages=${LANG}|en&sitefilter=${sw}|enwiki&format=json&origin=*`).then(r=>r.json());
+  return ids.map(id=>{const e=j.entities?.[id]; if(!e) return null; const f=e.claims?.P18?.[0]?.mainsnak?.datavalue?.value; const sl=e.sitelinks||{}; const loc=LANG!=='en'?sl[sw]:null;
+    return {q:id,label:e.labels?.[LANG]?.value||e.labels?.en?.value||id,labelEn:e.labels?.en?.value||null,img:f?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=360`:null,
+      loc:loc?.title||null,en:sl.enwiki?.title||null,enImg:!!f,alt:loc||sl.enwiki?null:`https://www.wikidata.org/wiki/${id}`,url:loc?wpUrl(LANG,loc.title):sl.enwiki?wpUrl('en',sl.enwiki.title):`https://www.wikidata.org/wiki/${id}`}}).filter(Boolean);
 }
 function loadArtist(a){return cached('a:'+a.id,async()=>{
   const r=await resolveTitles([a.wiki,...a.works]); const me=r[a.wiki];
   const sum=await summary(me,a.wiki).catch(()=>null);
-  const works=[]; const sur=a.n.split(' ').slice(-1)[0];
+  const works=[]; const sur=a.n0.split(' ').slice(-1)[0];
   for(const t of a.works){let i=r[t]; if(!i||i.q===me?.q){i=await searchTitle(`${t.replace(/\s*\(.*\)/,'')} ${sur}`).catch(()=>null); if(i&&i.q===me?.q) i=null}
-    if(i&&!works.some(w=>w.q&&w.q===i.q)) works.push({q:i.q,label:i.tr||i.en,img:i.img,url:wikiUrl(i),tr:i.tr,en:i.en,enImg:!!i.img,wa:`${t.replace(/\s*\(.*\)/,'')} ${a.n}`});}
-  if(me?.q){const nw=await notableWorks(me.q).catch(()=>[]); nw.forEach(w=>{if(works.length<12&&!works.some(x=>x.q===w.q)) works.push({...w,wa:`${w.label} ${a.n}`})})}
+    if(i&&!works.some(w=>w.q&&w.q===i.q)) works.push({q:i.q,label:i.loc||i.en,img:i.img,url:wikiUrl(i),loc:i.loc,en:i.en,enImg:!!i.img,wa:`${t.replace(/\s*\(.*\)/,'')} ${a.n0}`});}
+  if(me?.q){const nw=await notableWorks(me.q).catch(()=>[]); nw.forEach(w=>{if(works.length<12&&!works.some(x=>x.q===w.q)) works.push({...w,wa:`${w.labelEn||w.label} ${a.n0}`})})}
   await fixLinks(works);
   return {me,sum,works};
 })}
 function loadMove(m){return cached('m:'+m.id,async()=>{
-  if(m.w.startsWith('tr:')) return {sum:await summary({tr:m.w.slice(3),en:null})};
+  if(m.w.startsWith('tr:')) return {sum:await wpExtract('tr',m.w.slice(3))};
   const r=await resolveTitles([m.w]); return {sum:await summary(r[m.w],m.w)};
 })}
 
@@ -429,9 +458,9 @@ function loadTheme(t){return cached('t:'+t.id+':'+hsh(t.works.map(w=>w.t+(w.cq||
   const r=await resolveTitles(t.works.map(w=>w.t)); const out=[];
   for(const w of t.works){let i=r[w.t]; if(i&&norm(i.en)===norm(w.a.wiki)) i=null;
     const base=w.t.replace(/\s*\(.*\)/,'');
-    let x=i?{label:i.tr||i.en,img:i.img,url:wikiUrl(i),tr:i.tr,en:i.en,enImg:!!i.img}:{label:base,img:null,url:null};
-    if(!x.img||w.cq?.startsWith('File:')){const c=await commons(w.cq||`${w.a.n} ${base}`).catch(()=>null); if(c){x.img=c.img; x.url=x.url||c.url; x.alt=c.url}}
-    if(i) x.wa=`${base} ${w.a.n}`;
+    let x=i?{label:i.loc||i.en,img:i.img,url:wikiUrl(i),loc:i.loc,en:i.en,enImg:!!i.img}:{label:base,img:null,url:null};
+    if(!x.img||w.cq?.startsWith('File:')){const c=await commons(w.cq||`${w.a.n0} ${base}`).catch(()=>null); if(c){x.img=c.img; x.url=x.url||c.url; x.alt=c.url}}
+    if(i) x.wa=`${base} ${w.a.n0}`;
     out.push(x.url||x.img?x:null)}
   await fixLinks(out.filter(Boolean)); return out})}
 // ---------- panel ----------
@@ -440,64 +469,63 @@ $('#pToggle').onclick=()=>{panel.classList.toggle('min');$('#pToggle').textConte
 panel.addEventListener('click',e=>{if(panel.classList.contains('min')&&!e.target.closest('#pToggle')) $('#pToggle').click()});
 const chipM=m=>`<span class="chip" style="--c:${col(m,48)};--cl:${col(m,85)}" data-m="${m.id}">${esc(m.n)}</span>`;
 const linkA=a=>`<a data-a="${a.id}">${esc(a.n)}</a>`;
-const yt=id=>`<a class="badge yt" target="_blank" href="https://www.youtube.com/watch?v=${id}">▶ Eller Kadir Kıymet Bilmiyor</a>`;
-const yrs=a=>`${a.approx?'~':''}${a.b} – ${a.d??''}${a.d?` <span class="muted">(${a.d-a.b} yaşında)</span>`:' <span class="muted">(yaşıyor)</span>'}`;
-function sumHTML(s){return s?`<div class="summary">${esc(s.text)} <a class="src" href="${s.url}" target="_blank">Vikipedi${s.lang==='en'?' (İngilizce)':''} →</a></div>`:'<div class="summary muted">Özet bulunamadı.</div>'}
+const yt=id=>`<a class="badge yt" target="_blank" href="https://www.youtube.com/watch?v=${id}">▶ ${esc(tx('ekkb'))}</a>`;
+const yrs=a=>`${a.approx?'~':''}${a.b} – ${a.d??''}${a.d?` <span class="muted">${tx('age',{n:a.d-a.b})}</span>`:` <span class="muted">${tx('alive')}</span>`}`;
+function sumHTML(s){return s?`<div class="summary">${esc(s.text)} <a class="src" href="${s.url}" target="_blank">${tx('wp')}${s.lang!==LANG?' ('+langInfo(s.lang).n+')':''} →</a></div>`:`<div class="summary muted">${tx('noSum')}</div>`}
 function groupCity(cl){const g=new Map();cl.forEach(c=>c.l.forEach(l=>{if(!g.has(l.c))g.set(l.c,[]);g.get(l.c).push({o:c.o,l})}));
-  return [...g].sort((x,y)=>y[1].length-x[1].length).map(([city,l])=>`<div class="coloc"><b>${esc(city)}</b> <span class="where">·</span> ${l.sort((p,q)=>p.l.s-q.l.s).map(({o,l})=>`<span data-h="${o.id}">${linkA(o)} <span class="where">${l.s===l.e?l.s:l.s+'–'+l.e}</span></span>`).join(', ')}</div>`).join('')}
+  return [...g].sort((x,y)=>y[1].length-x[1].length).map(([city,l])=>`<div class="coloc"><b>${esc(cityName(city))}</b> <span class="where">·</span> ${l.sort((p,q)=>p.l.s-q.l.s).map(({o,l})=>`<span data-h="${o.id}">${linkA(o)} <span class="where">${l.s===l.e?l.s:l.s+'–'+l.e}</span></span>`).join(', ')}</div>`).join('')}
 function panelA(a){
   panel.classList.remove('min'); $('#pToggle').textContent='▾';
   const rel=sel.rel.sort((x,y)=>x.o.b-y.o.b), cl=sel.col;
   pbody.innerHTML=`<div class="pgrid"><div>
     <div class="ptitle"><img class="portrait" id="pimg" alt=""><div><h2>${esc(a.n)}</h2><div class="years">${yrs(a)}</div>
       <div class="chips">${a.ms.map(k=>chipM(MB[k])).join('')}${T.filter(t=>t.works.some(w=>w.a===a)).map(t=>`<span class="chip th" data-t="${t.id}">🖼 ${esc(t.n)}</span>`).join('')}</div>
-      <div class="chips">${a.bk?'<span class="badge">📖 Umberto Arte kitabında</span>':''}${a.yt?yt(a.yt):''}${a.x?'<span class="badge">Yazar / düşünür / hami</span>':''}
-      <a class="badge" target="_blank" href="https://www.wikiart.org/en/search/${encodeURIComponent(a.n)}/1">WikiArt</a></div></div></div>
-    <div id="psum" class="summary muted">Vikipedi özeti yükleniyor…</div>
-    <h3>Önemli eserler</h3><div id="pworks" class="works"><span class="muted">Yükleniyor…</span></div>
+      <div class="chips">${a.bk?`<span class="badge">${tx('badgeBook')}</span>`:''}${a.yt?yt(a.yt):''}${a.x?`<span class="badge">${tx('badgeX')}</span>`:''}
+      <a class="badge" target="_blank" href="https://www.wikiart.org/en/search/${encodeURIComponent(a.n0)}/1">WikiArt</a></div></div></div>
+    <div id="psum" class="summary muted">${tx('wpLoading')}</div>
+    <h3>${tx('worksH')}</h3><div id="pworks" class="works"><span class="muted">${tx('loading')}</span></div>
   </div><div>
-    <h3>İlişkiler</h3>${rel.length?rel.map(r=>`<div class="rel"><span class="t" style="background:${REL[r.k][2]}">${r.lbl}</span>${linkA(r.o)} <span class="muted">${r.o.b}–${r.o.d??''}</span></div>`).join(''):'<div class="muted">Kayıtlı ilişki yok.</div>'}
-    <h3>Aynı yerde, aynı yıllarda <span class="muted" style="font:400 11px Inter">(üzerine gel: çizgiyi göster)</span></h3>${cl.length?groupCity(cl):'<div class="muted">Kesişim bulunamadı.</div>'}
-    <h3>Yaşadığı yerler</h3><div class="muted">${a.places.map(p=>`${esc(p.c)} ${p.f===p.t?p.f:p.f+'–'+p.t}`).join(' · ')||'—'}</div>
+    <h3>${tx('relH')}</h3>${rel.length?rel.map(r=>`<div class="rel"><span class="t" style="background:${REL[r.k][2]}">${r.lbl}</span>${linkA(r.o)} <span class="muted">${r.o.b}–${r.o.d??''}</span></div>`).join(''):`<div class="muted">${tx('noRel')}</div>`}
+    <h3>${tx('colH')} <span class="muted" style="font:400 11px Inter">${tx('colHint')}</span></h3>${cl.length?groupCity(cl):`<div class="muted">${tx('noCol')}</div>`}
+    <h3>${tx('placesH')}</h3><div class="muted">${a.places.map(p=>`${esc(cityName(p.c))} ${p.f===p.t?p.f:p.f+'–'+p.t}`).join(' · ')||'—'}</div>
   </div></div>`;
   const tok=sel;
   loadArtist(a).then(d=>{ if(sel!==tok) return;
     $('#psum').outerHTML=sumHTML(d.sum);
     const img=d.sum?.img||d.me?.img; if(img) $('#pimg').src=img; else $('#pimg').style.display='none';
-    $('#pworks').innerHTML=d.works.length?d.works.map(w=>`<a class="work" href="${w.url}" target="_blank"><div class="im" style="${w.img?`background-image:url('${cssUrl(w.img)}')`:''}">${w.img?'':'görsel yok'}</div>${esc(w.label)}</a>`).join(''):`<span class="muted">Eser bulunamadı. <a target="_blank" href="https://www.wikiart.org/en/search/${encodeURIComponent(a.n)}/1">WikiArt'ta ara →</a></span>`;
-  }).catch(()=>{if(sel!==tok) return; $('#psum').textContent='Vikipedi\'ye ulaşılamadı (internet bağlantısını kontrol et).'; $('#pworks').innerHTML='';});
+    $('#pworks').innerHTML=d.works.length?d.works.map(w=>`<a class="work" href="${w.url}" target="_blank"><div class="im" style="${w.img?`background-image:url('${cssUrl(w.img)}')`:''}">${w.img?'':tx('noImg')}</div>${esc(w.label)}</a>`).join(''):`<span class="muted">${tx('noWorks')} <a target="_blank" href="https://www.wikiart.org/en/search/${encodeURIComponent(a.n0)}/1">${tx('searchWA')}</a></span>`;
+  }).catch(()=>{if(sel!==tok) return; $('#psum').textContent=tx('wpFail'); $('#pworks').innerHTML='';});
 }
 function panelM(m){
   panel.classList.remove('min'); $('#pToggle').textContent='▾';
   pbody.innerHTML=`<div class="pgrid"><div>
-    <h2 style="font:600 24px Fraunces,Georgia,serif;margin:0">${esc(m.n)}</h2><div class="years">${m.s} – ${m.e>=NOW?'günümüz':m.e}</div>
-    <p style="max-width:70ch">${esc(m.d)}</p><div id="psum" class="summary muted">Vikipedi özeti yükleniyor…</div>
+    <h2 style="font:600 24px Fraunces,Georgia,serif;margin:0">${esc(m.n)}</h2><div class="years">${m.s} – ${m.e>=NOW?tx('present'):m.e}</div>
+    <p style="max-width:70ch">${esc(m.d)}</p><div id="psum" class="summary muted">${tx('wpLoading')}</div>
     <div class="chips">${m.yt.map(yt).join('')}</div>
   </div><div>
-    <h3>Sanatçılar</h3><div class="artlist">${m.arts.map(a=>`<span class="chip" style="--c:${col(m,48)};--cl:${col(m,88)}" data-a="${a.id}">${esc(a.n)}</span>`).join('')}</div>
-    ${m.sec.length?`<h3>Bu akımla da ilişkilendirilenler</h3><div class="artlist">${m.sec.map(a=>`<span class="chip" data-a="${a.id}">${esc(a.n)}</span>`).join('')}</div>`:''}
+    <h3>${tx('artistsH')}</h3><div class="artlist">${m.arts.map(a=>`<span class="chip" style="--c:${col(m,48)};--cl:${col(m,88)}" data-a="${a.id}">${esc(a.n)}</span>`).join('')}</div>
+    ${m.sec.length?`<h3>${tx('secH')}</h3><div class="artlist">${m.sec.map(a=>`<span class="chip" data-a="${a.id}">${esc(a.n)}</span>`).join('')}</div>`:''}
   </div></div>`;
-  const tok=sel; loadMove(m).then(d=>{if(sel===tok) $('#psum').outerHTML=sumHTML(d.sum)}).catch(()=>{if(sel===tok) $('#psum').textContent='Vikipedi\'ye ulaşılamadı.'});
+  const tok=sel; loadMove(m).then(d=>{if(sel===tok) $('#psum').outerHTML=sumHTML(d.sum)}).catch(()=>{if(sel===tok) $('#psum').textContent=tx('wpFail2')});
 }
 function panelT(t){
   panel.classList.remove('min'); $('#pToggle').textContent='▾';
   pbody.innerHTML=`<h2 style="font:600 24px Fraunces,Georgia,serif;margin:0">${t.bk?'📖 ':''}${esc(t.n)}</h2>
-    <div class="years">${t.works[0].y} – ${t.works[t.works.length-1].y} · ${t.works.length} eser</div>${t.src?`<div class="src-note">Kaynak: Bu temanın konusu <i>Umberto Arte ile Sanat${t.src==='1'?'</i> kitap dizisinden':' '+t.src+'</i> kitabından'} alınmıştır.</div>`:''}
+    <div class="years">${t.works[0].y} – ${t.works[t.works.length-1].y} · ${tx('nWorks',{n:t.works.length})}</div>${t.src?`<div class="src-note">${t.src==='1'?tx('srcSeries'):tx('srcVol',{v:t.src})}</div>`:''}
     <p style="max-width:80ch">${esc(t.d)}</p>
-    <div class="twork">${t.works.map((w,i)=>`<div class="tw"><a class="im" id="tw${i}" target="_blank" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(w.t)}"><span class="muted">yükleniyor…</span></a>
+    <div class="twork">${t.works.map((w,i)=>`<div class="tw"><a class="im" id="tw${i}" target="_blank" href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(w.t)}"><span class="muted">${tx('thLoading')}</span></a>
       <div class="tcap"><b>${i+1}. <span id="twl${i}">${esc(w.t.replace(/\s*\(.*\)/,''))}</span></b><br>${linkA(w.a)} · ${w.y}<br><span class="chip" style="--c:${col(w.a.m,48)};--cl:${col(w.a.m,85)}" data-m="${w.a.m.id}">${esc(w.a.m.n)}</span></div></div>`).join('')}</div>`;
   const tok=sel; loadTheme(t).then(r=>{if(sel!==tok) return; r.forEach((x,i)=>{const el=$('#tw'+i);
-    if(x){el.href=x.url; if(x.img){el.style.backgroundImage=`url('${cssUrl(x.img)}')`;el.innerHTML=''} else el.innerHTML='<span class="muted">görsel yok</span>'; $('#twl'+i).textContent=x.label}
-    else el.innerHTML='<span class="muted">Vikipedi sayfası yok · Commons\'ta ara →</span>'})})
-  .catch(()=>{if(sel===tok) t.works.forEach((w,i)=>$('#tw'+i).innerHTML='<span class="muted">Vikipedi\'ye ulaşılamadı</span>')});
+    if(x){el.href=x.url; if(x.img){el.style.backgroundImage=`url('${cssUrl(x.img)}')`;el.innerHTML=''} else el.innerHTML=`<span class="muted">${tx('noImg')}</span>`; $('#twl'+i).textContent=x.label}
+    else el.innerHTML=`<span class="muted">${tx('thNoPage')}</span>`})})
+  .catch(()=>{if(sel===tok) t.works.forEach((w,i)=>$('#tw'+i).innerHTML=`<span class="muted">${tx('wpFail2')}</span>`)});
 }
 function intro(){
-  pbody.innerHTML=`<div class="intro"><h2 style="font:600 22px Fraunces,Georgia,serif;margin:0 0 6px">Sanat tarihinde bir yolculuk</h2>
-  <p>Her renkli bulut bir akım: koyu bölge akımın etkin olduğu yılları, açık uzantılar ise sanatçılarının yaşam sürelerini gösterir. Bulutun içindeki çubuklar sanatçıların doğum–ölüm aralığıdır.</p>
-  <p><b>Gezinme:</b> sürükleyerek kaydır · yakınlaştırmak için <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + tekerlek, dokunmatik ekranda iki parmakla sıkıştır (ya da − / + düğmeleri) · <kbd>Esc</kbd> seçimi temizler.<br>
-  <b>Seç:</b> bir sanatçıya tıkla. Çağdaşlık bandı, ilişki çizgileri ve aynı şehirde aynı yıllarda bulunduğu kişiler görünür. Akım adına tıklayınca akım bilgisi açılır.</p>
-  <p><b>Temalar:</b> aynı konunun farklı sanatçılarca nasıl resmedildiğini zaman içinde izle.</p><div class="chips">${T.map(t=>`<span class="chip th" data-t="${t.id}">${t.bk?'📖 ':''}${esc(t.n)}</span>`).join('')}</div>
-  <div class="legend" style="margin-top:10px">${Object.entries(REL).map(([k,v])=>`<span><i style="background:${v[2]}"></i>${v[0]}</span>`).join('')}<span><i style="background:repeating-linear-gradient(90deg,#8a8478 0 4px,transparent 4px 7px)"></i>Aynı yer / aynı zaman</span><span>📖 Umberto Arte kitabında</span><span><i style="background:repeating-linear-gradient(45deg,#bbb 0 3px,var(--panel) 3px 5px);height:8px"></i>Yazar / düşünür / hami</span></div></div>`;
+  pbody.innerHTML=`<div class="intro"><h2 style="font:600 22px Fraunces,Georgia,serif;margin:0 0 6px">${tx('introH')}</h2>
+  <p>${tx('introP1')}</p>
+  <p>${tx('introP2')}</p>
+  <p>${tx('introP3')}</p><div class="chips">${T.map(t=>`<span class="chip th" data-t="${t.id}">${t.bk?'📖 ':''}${esc(t.n)}</span>`).join('')}</div>
+  <div class="legend" style="margin-top:10px">${Object.entries(REL).map(([k,v])=>`<span><i style="background:${v[2]}"></i>${tx(v[0])}</span>`).join('')}<span><i style="background:repeating-linear-gradient(90deg,#8a8478 0 4px,transparent 4px 7px)"></i>${tx('relSame')}</span><span>${tx('badgeBook')}</span><span><i style="background:repeating-linear-gradient(45deg,#bbb 0 3px,var(--panel) 3px 5px);height:8px"></i>${tx('badgeX')}</span></div></div>`;
 }
 pbody.addEventListener('mouseover',e=>{const t=e.target.closest('[data-h]');const o=t?AB[t.dataset.h]:null;if(o!==hoverCol){hoverCol=o;drawSel()}});
 pbody.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-m],[data-t]'); if(!t) return;
@@ -523,9 +551,10 @@ document.querySelectorAll('.zFit').forEach(b=>b.onclick=()=>{stopAnim();ppy=fitP
 $('#tRel').onchange=$('#tCol').onchange=()=>{if(sel?.t==='a') selectA(sel.o)};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){clearSel();intro()}});
 $('#theme').onchange=e=>{const t=TB[e.target.value]; if(t) selectT(t); else {clearSel();intro()}};
-$('#q').addEventListener('change',e=>{const v=norm(e.target.value.trim()); if(!v) return; const th=T.find(t=>norm(t.n)===v); if(th) return selectT(th);
-  const a=A.find(a=>norm(a.n)===v)||A.find(a=>norm(a.n).includes(v)); const m=M.find(m=>norm(m.n)===v)||M.find(m=>norm(m.n).includes(v));
-  if(a&&(!m||norm(a.n)===v)) selectA(a,true); else if(m) selectM(m,true)});
+$('#q').addEventListener('change',e=>{const v=sn(e.target.value.trim()); if(!v) return; const th=T.find(t=>sn(t.n)===v||sn(t.n0)===v); if(th) return selectT(th);
+  const hit=(o,f)=>f(sn(o.n))||f(sn(o.n0));
+  const a=A.find(a=>hit(a,x=>x===v))||A.find(a=>hit(a,x=>x.includes(v))); const m=M.find(m=>hit(m,x=>x===v))||M.find(m=>hit(m,x=>x.includes(v)));
+  if(a&&(!m||hit(a,x=>x===v))) selectA(a,true); else if(m) selectM(m,true)});
 
 
 // dokunmatik: iki parmakla yakınlaştırma
@@ -537,17 +566,17 @@ scroller.addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2) retur
   if(Math.abs(d/pinch.d-1)>.03){zoom(d/pinch.d,cx); pinch.d=d}},{passive:false});
 scroller.addEventListener('touchend',e=>{if(e.touches.length<2) pinch=null});
 // tema düğmesi
-const themeBtn=$('#themeBtn');
+const themeBtn=$('#themeBtn'); const themeTitle=()=>{themeBtn.title=DARK?tx('toLight'):tx('toDark')};
 function setTheme(t,save){DARK=t==='dark'; document.documentElement.dataset.theme=t;
   document.querySelector('meta[name=theme-color]').content=DARK?'#171b22':'#f5f0e6';
-  themeBtn.textContent=DARK?'☀':'☾'; themeBtn.title=DARK?'Açık temaya geç':'Koyu temaya geç';
+  themeBtn.textContent=DARK?'☀':'☾'; themeTitle();
   if(save) try{localStorage.setItem(LS+'theme',t)}catch(e){}
   paint(); render();
   if(sel?.t==='a') panelA(sel.o); else if(sel?.t==='m') panelM(sel.o); else if(sel?.t==='t'){sel.o.works.forEach(w=>w.a.el.style.setProperty('--hc',C().acc)); panelT(sel.o)} else intro();
   if(sel?.t==='a') sel.col.forEach(c=>{if(!sel.rel.some(r=>r.o===c.o)) c.o.el.style.setProperty('--hc',C().hl)});
 }
 themeBtn.onclick=()=>setTheme(DARK?'light':'dark',true);
-themeBtn.textContent=DARK?'☀':'☾'; themeBtn.title=DARK?'Açık temaya geç':'Koyu temaya geç';
+themeBtn.textContent=DARK?'☀':'☾'; themeTitle();
 document.querySelector('meta[name=theme-color]').content=DARK?'#171b22':'#f5f0e6';
 // kullanıcı seçim yapmadıysa sistem temasını izle
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let s=null;try{s=localStorage.getItem(LS+'theme')}catch(_){} if(!s) setTheme(e.matches?'dark':'light',false)});
@@ -563,7 +592,7 @@ function openAnim(){
     anim=k<1?requestAnimationFrame(step):null})(t1)},700);
 }
 ['wheel','mousedown','touchstart','keydown'].forEach(ev=>scroller.addEventListener(ev,stopAnim,{passive:true}));
-render(); intro(); openAnim();
+applyNames(); build(); render(); intro(); openAnim();
 if(MOB){panel.classList.add('min');$('#pToggle').textContent='▴'}
 
 // ---------- tam ekran, üst çubuğu gizleme, panel yüksekliği ----------
@@ -583,19 +612,43 @@ if(MOB){let lt=0,acc=0; scroller.addEventListener('scroll',()=>{const t=scroller
 
 // ---------- süzgeçler ----------
 const fM=$('#fM'),fC=$('#fC'),fW=$('#fW'),fB=$('#fB'),fY=$('#fY');
-fM.innerHTML+=M.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('');
-{const cn=new Map(); A.forEach(a=>new Set(a.places.map(p=>p.c)).forEach(c=>cn.set(c,(cn.get(c)||0)+1)));
- fC.innerHTML+=[...cn].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'tr')).map(([c,n])=>`<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('')}
+function fillLists(){
+  const th=$('#theme'), v0=th.value, m0=fM.value, c0=fC.value;
+  th.innerHTML=`<option value="">${tx('themes')}</option>`+T.map(t=>`<option value="${t.id}">${t.bk?'📖 ':''}${esc(t.n)}</option>`).join(''); th.value=v0;
+  $('#names').innerHTML=[...A.map(a=>a.n),...M.map(m=>m.n),...T.map(t=>t.n)].map(n=>`<option value="${esc(n)}">`).join('');
+  fM.innerHTML=`<option value="">${tx('fAll')}</option>`+M.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('');
+  const cn=new Map(); A.forEach(a=>new Set(a.places.map(p=>p.c)).forEach(c=>cn.set(c,(cn.get(c)||0)+1)));
+  fC.innerHTML=`<option value="">${tx('fAll')}</option>`+[...cn].map(([c,n])=>[cityName(c),c,n]).sort((x,y)=>y[2]-x[2]||x[0].localeCompare(y[0],LANG)).map(([l,c,n])=>`<option value="${esc(c)}">${esc(l)} (${n})</option>`).join('');
+  fM.value=m0; fC.value=c0;
+}
 function applyFilter(){
   const on=fM.value||fC.value||fW.checked||fB.checked||fY.checked; let n=0;
   A.forEach(a=>{const ok=!on||((!fM.value||a.ms.includes(fM.value))&&(!fC.value||a.places.some(p=>p.c===fC.value))&&(!fW.checked||a.f)&&(!fB.checked||a.bk)&&(!fY.checked||a.yt));
     a.el.classList.toggle('fo',!ok); if(ok) n++});
-  $('#fbtn').classList.toggle('on',!!on); $('#fcnt').textContent=on?` · ${n}`:''; $('#fres').textContent=on?`${n} sanatçı eşleşti`:'';
+  $('#fbtn').classList.toggle('on',!!on); $('#fcnt').textContent=on?` · ${n}`:''; $('#fres').textContent=on?tx('fRes',{n}):'';
 }
 [fM,fC,fW,fB,fY].forEach(e=>e.onchange=applyFilter);
 $('#fClr').onclick=()=>{fM.value=fC.value='';fW.checked=fB.checked=fY.checked=false;applyFilter()};
 $('#fbtn').onclick=e=>{e.stopPropagation();$('#fpop').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#fpop,#fbtn')) $('#fpop').classList.remove('open')});
+
+// ---------- dil ----------
+function applyStatic(){
+  document.title=tx('title'); $('meta[name=description]').content=tx('desc'); $('meta[property="og:title"]').content=tx('title'); $('meta[property="og:description"]').content=tx('ogdesc');
+  $('.sub2').textContent=' · '+tx('tagline'); $('#q').placeholder=tx('search');
+  $('#tRelL').textContent=tx('tRel'); $('#tColL').textContent=tx('tCol');
+  $('#fbtn').title=tx('filters'); $('#fbtn .bt').textContent=' '+tx('filterBtn'); $('#mapBtn').title=tx('mapTitle'); $('#mapBtn .bt').textContent=' '+tx('map');
+  document.querySelectorAll('.zOut').forEach(b=>b.title=tx('zOut')); document.querySelectorAll('.zIn').forEach(b=>b.title=tx('zIn'));
+  document.querySelectorAll('.zFit').forEach(b=>{b.title=tx('zFitT'); b.textContent=tx('zAll')});
+  $('#fsBtn').title=tx('fs'); $('#fsx').title=tx('fsx'); $('#pgrip').title=tx('grip'); $('#langBtn').title=tx('lang');
+  $('#fhM').textContent=tx('fMov'); $('#fhC').textContent=tx('fCity'); $('#fWL').textContent=tx('fW'); $('#fBL').textContent=tx('fB'); $('#fYL').textContent=tx('fY'); $('#fClr').textContent=tx('fClr');
+  themeTitle();
+}
+fillLists(); applyStatic();
+initLangMenu($('#langBtn'),$('#lpop'),()=>{
+  stopAnim(); applyNames(); applyStatic(); const l=scroller.scrollLeft, tp=scroller.scrollTop;
+  build(); render(); fillLists(); reselect(); applyFilter(); scroller.scrollLeft=l; scroller.scrollTop=tp;
+});
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b8005372267a469eb5ec83dca89c740c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -7,13 +7,15 @@
 <meta name="description" content="ARTezian harita görünümü: seçili yıllarda sanatçılar Avrupa ve dünya haritasında nerede yaşıyordu?">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <script>try{var t=localStorage.getItem('artezian:v1:theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<script src="i18n/core.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--paper:#f5f0e6;--ink:#2a2620;--muted:#7a7266;--line:#d9d0bf;--accent:#8a3b12;--field:#fffdf8;--panel:#fbf8f1;color-scheme:light}
 :root[data-theme=dark]{--paper:#171b22;--ink:#ebe6da;--muted:#9a9a96;--line:#333b48;--accent:#e0874f;--field:#1f242d;--panel:#1b2028;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif}
-#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+#app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
 header{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
 header h1{margin:0;font:600 17px Georgia,serif}
 header h1 b{color:var(--accent)}
@@ -52,11 +54,25 @@ label.c{display:flex;gap:5px;align-items:center;cursor:pointer;color:var(--muted
 #fpop.open{display:block}#fpop select{width:100%;margin:2px 0 8px}#fpop .fh{font-weight:600;font-size:12px;color:var(--muted)}
 #fpop label.r{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
 header{position:relative}
+#langBtn{min-width:36px;justify-content:center}#langBtn .lc{font-weight:600;font-size:12px}
+#lpop{display:none;position:absolute;z-index:1300;top:100%;right:10px;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);min-width:200px}
+#lpop.open{display:block}
+#lpop .lopt{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;border:0;background:none;padding:8px 10px;border-radius:6px;font-size:14px}
+#lpop .lopt span{color:var(--muted);font-size:11px}
+#lpop .lopt:hover{background:var(--line)}
+#lpop .lopt.on{background:var(--paper);font-weight:600}
+html[lang=ar],html[lang=ar] *{font-family:'Noto Sans Arabic',Inter,system-ui,sans-serif !important}
+html[lang=ar] #year,html[lang=ar] header h1,html[lang=ar] #sheet h2{font-family:'Noto Sans Arabic',Georgia,serif !important}
+#map,#row1,#year{direction:ltr}
+html[dir=rtl] #sheet{right:auto;left:10px}html[dir=rtl] #fpop,html[dir=rtl] #lpop{right:auto;left:10px}
+html[dir=rtl] #sheet h2{padding-right:0;padding-left:34px}html[dir=rtl] #sheet .x{right:auto;left:8px}
+html[dir=rtl] .pin .nm{direction:rtl}
 .ar.hl{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:6px;padding-left:4px}
 @media (max-width:760px){
   #sq{order:5;flex:1 1 100%;font-size:16px;min-height:44px}#gear{min-width:44px;min-height:44px}#fpop{right:5px;left:5px;width:auto}
   header h1{font-size:15px}.hide-m{display:none !important}
-  #sheet{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:55%}
+  #sheet,html[dir=rtl] #sheet{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:55%}
+  #lpop{right:5px}html[dir=rtl] #lpop{right:auto;left:5px}
   #year{font-size:22px}
   #bar{padding:6px 10px 8px}
   a.btn,button,select{min-height:44px;min-width:44px;justify-content:center}
@@ -68,25 +84,26 @@ header{position:relative}
 <body>
 <div id="app">
 <header>
-  <a class="btn" href="./" title="Zaman çizelgesine dön">← <span class="hide-m">Zaman çizelgesi</span></a>
-  <h1>ART<b>ezian</b> · Harita</h1>
+  <a class="btn" id="back" href="./">← <span class="hide-m" id="backT"></span></a>
+  <h1>ART<b>ezian</b> · <span id="hd"></span></h1>
   <div class="grow"></div>
-  <input id="sq" type="search" list="names" placeholder="Sanatçı ya da şehir ara…"><datalist id="names"></datalist>
-  <button id="gear" title="Ayarlar ve süzgeçler">⚙</button>
-  <select id="win" title="Yıl aralığı (seçili yılın etrafında)"><option value="10">± 5 yıl</option><option value="25">± 12 yıl</option><option value="50" selected>± 25 yıl</option><option value="100">± 50 yıl</option></select>
+  <input id="sq" type="search" list="names"><datalist id="names"></datalist>
+  <button id="gear">⚙</button>
+  <select id="win"><option value="10"></option><option value="25"></option><option value="50" selected></option><option value="100"></option></select>
+  <button id="langBtn" aria-haspopup="true"><span aria-hidden="true">🌐</span><b class="lc">TR</b></button><div id="lpop"></div>
   <div id="fpop">
-    <div class="fh">Akım</div><select id="fM"><option value="">Tümü</option></select>
-    <label class="r"><input type="checkbox" id="fW"> ♀ Kadın sanatçılar</label>
-    <label class="r"><input type="checkbox" id="fB"> 📖 Umberto Arte kitabında</label>
-    <label class="r"><input type="checkbox" id="fY"> ▶ Eller Kadir Kıymet Bilmiyor videosu var</label>
-    <div style="text-align:right;margin-top:6px"><button id="fClr">Temizle</button></div>
+    <div class="fh" id="fhM"></div><select id="fM"><option value="" id="fAll"></option></select>
+    <label class="r"><input type="checkbox" id="fW"> <span id="fWL"></span></label>
+    <label class="r"><input type="checkbox" id="fB"> <span id="fBL"></span></label>
+    <label class="r"><input type="checkbox" id="fY"> <span id="fYL"></span></label>
+    <div style="text-align:right;margin-top:6px"><button id="fClr"></button></div>
   </div>
 </header>
 <div id="mapw"><div id="map"></div>
   <div id="sheet"><button class="x" id="sx">✕</button><div id="sbody"></div></div>
 </div>
 <div id="bar">
-  <div id="row1"><button id="play" title="Oynat / durdur">▶</button><input id="yr" type="range" min="1250" max="2025" step="1" value="1500"><div id="year">1500</div></div>
+  <div id="row1"><button id="play">▶</button><input id="yr" type="range" min="1250" max="2025" step="1" value="1500"><div id="year">1500</div></div>
   <div id="info"></div>
 </div>
 </div>
@@ -96,16 +113,33 @@ header{position:relative}
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NOW=2026, DARK=document.documentElement.dataset.theme==='dark';
 const M=[],MB={},A=[];
-MOVEMENTS_RAW.trim().split('\n').forEach(l=>{const [id,n,s,e,h]=l.split('|');const m={id,n,s:+s,e:+e,h:+h};M.push(m);MB[id]=m});
+MOVEMENTS_RAW.trim().split('\n').forEach(l=>{const [id,n,s,e,h]=l.split('|');const m={id,n,n0:n,s:+s,e:+e,h:+h};M.push(m);MB[id]=m});
 ARTISTS_RAW.trim().split('\n').forEach(l=>{const [id,n,b,d,ms,pl,rl,wk,wiki,yt]=l.split('|');
-  const a={id,n,ms:ms.split(','),b:parseInt(b.replace('~','')),d:d?+d:null,m:MB[ms.split(',')[0]],wiki:wiki||n,yt:yt||'',f:FEMALE_IDS.includes(id),bk:BOOK_IDS.includes(id),
+  const a={id,n,n0:n,ms:ms.split(','),b:parseInt(b.replace('~','')),d:d?+d:null,m:MB[ms.split(',')[0]],wiki:wiki||n,yt:yt||'',f:FEMALE_IDS.includes(id),bk:BOOK_IDS.includes(id),
     places:(pl||'').split(';').filter(Boolean).map(s=>{const m=s.match(/^(.*)\s(\d{3,4})-(\d{4})$/);return m?{c:m[1].trim(),f:+m[2],t:+m[3]}:null}).filter(p=>p&&GEO[p.c])};
   a.end=a.d??NOW; A.push(a)});
 const col=(m,l=50)=>`hsl(${m.h},${m.id==='turk'?60:45}%,${DARK?Math.max(30,104-l):l}%)`;
 const Z0=innerWidth<760?4:4.4, map=L.map('map',{worldCopyJump:true,zoomControl:true,minZoom:2,maxZoom:10,zoomSnap:0.1}).setView([43.7,11.3],Z0+2.2);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 const pins={}; let cur=null, hlId=null;
-const norm=s=>s.toLocaleLowerCase('tr');
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/ı/g,'i').replace(/İ/g,'i').toLowerCase();
+const P=()=>I18N[LANG]||{}, cn=c=>cityName(c);
+function applyNames(){
+  M.forEach(m=>{const v=P().m&&P().m[m.id]; m.n=v?v[0]:m.n0});
+  A.forEach(a=>{a.n=(P().a&&P().a[a.id])||a.n0});
+}
+function wpLink(a){const q=(LANG==='ru'||LANG==='ar')?a.n:String(a.wiki).replace(/^[a-z]{2}:/,'');
+  return `https://${LANG}.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}&title=Special:Search&go=Go`}
+function fillNames(){$('#names').innerHTML=[...A.map(a=>a.n),...Object.keys(GEO).map(cn)].map(n=>`<option value="${esc(n)}">`).join('')}
+function fillM(){const f=$('#fM'),v=f.value; f.innerHTML=`<option value="">${esc(tx('fAll'))}</option>`+M.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join(''); f.value=v}
+function applyStatic(){
+  document.title=tx('mTitle'); const d=document.querySelector('meta[name=description]'); if(d) d.content=tx('mDesc');
+  $('#back').title=tx('mBack'); $('#backT').textContent=tx('mBackS'); $('#hd').textContent=tx('mHead');
+  $('#sq').placeholder=tx('mSearch'); $('#gear').title=tx('mGear'); $('#win').title=tx('mWin');
+  [...$('#win').options].forEach((o,i)=>o.textContent=tx('mWinN',{n:[5,12,25,50][i]}));
+  $('#langBtn').title=tx('lang'); $('#play').title=tx('mPlay');
+  $('#fhM').textContent=tx('fMov'); $('#fWL').textContent=tx('mW'); $('#fBL').textContent=tx('fB'); $('#fYL').textContent=tx('fY'); $('#fClr').textContent=tx('fClr');
+}
 function passes(a){return (!$('#fM').value||a.ms.includes($('#fM').value))&&(!$('#fW').checked||a.f)&&(!$('#fB').checked||a.bk)&&(!$('#fY').checked||a.yt)}
 function visible(year,w){
   const lo=year-w/2, hi=year+w/2, g=new Map();
@@ -130,20 +164,20 @@ function update(){
       p=pins[c]={mk,el,dot:el.firstChild,nm:el.lastChild}}
     const dom=[...list].sort((x,y)=>(y.end-y.b)-(x.end-x.b)); p.list=list;
     p.dot.style.width=p.dot.style.height=r*2+'px'; p.dot.textContent=list.length; p.dot.style.setProperty('--pc',col(dom[0].m,45)); p.el.style.setProperty('--r',r+'px');
-    const names=dom.slice(0,3).map(a=>esc(a.n)); p.nm.innerHTML=`<b>${esc(c)}</b> <i>${names.join(', ')}${list.length>3?` +${list.length-3}`:''}</i>`;
+    const names=dom.slice(0,3).map(a=>esc(a.n)); p.nm.innerHTML=`<b>${esc(cn(c))}</b> <i>${names.join(', ')}${list.length>3?` +${list.length-3}`:''}</i>`;
     p.el.classList.remove('off'); p.el.classList.toggle('nolbl',rank.indexOf(c)>=K);
     p.el.style.zIndex=1000-rank.indexOf(c)});
   declutter(rank); $('#gear').classList.toggle('on',!!($('#fM').value||$('#fW').checked||$('#fB').checked||$('#fY').checked));
   const ms=M.filter(m=>m.s<=year+w/2&&m.e>=year-w/2).sort((a,b)=>a.s-b.s);
-  $('#info').innerHTML=`<span>${nArt.size} sanatçı · ${g.size} şehir</span>`+ms.slice(0,6).map(m=>`<span class="mc" style="--c:${col(m,48)};--cl:${col(m,88)}">${esc(m.n)}</span>`).join('');
+  $('#info').innerHTML=`<span>${esc(tx('mInfo',{a:nArt.size,c:g.size}))}</span>`+ms.slice(0,6).map(m=>`<span class="mc" style="--c:${col(m,48)};--cl:${col(m,88)}">${esc(m.n)}</span>`).join('');
   if(cur) openSheet(cur,true);
 }
 function openSheet(c,keep){
   const p=pins[c]; if(!p||p.el.classList.contains('off')){ if(keep){$('#sheet').classList.remove('open');cur=null} return}
   cur=c; const list=[...p.list].sort((x,y)=>x.b-y.b);
-  $('#sbody').innerHTML=`<h2>${esc(c)}</h2><div class="muted" style="color:var(--muted);margin-bottom:6px">${list.length} sanatçı · ${$('#year').textContent} civarı</div>`+list.map(a=>{
-    const pl=a.places.find(q=>q.c===c); const wk=`https://tr.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(a.wiki)}`;
-    return `<div class="ar${a.id===hlId?' hl':''}" style="--c:${col(a.m,45)}"><span class="d"></span><div><a target="_blank" href="${wk}">${esc(a.n)}</a> <small>${a.b}–${a.d??''}${pl?` · ${pl.f===pl.t?pl.f:pl.f+'–'+pl.t}`:''}</small><br><small>${esc(a.m.n)}${a.yt?` · <a target="_blank" href="https://www.youtube.com/watch?v=${a.yt}">▶ video</a>`:''}</small></div></div>`}).join('');
+  $('#sbody').innerHTML=`<h2>${esc(cn(c))}</h2><div class="muted" style="color:var(--muted);margin-bottom:6px">${esc(tx('mSheet',{n:list.length,y:$('#year').textContent}))}</div>`+list.map(a=>{
+    const pl=a.places.find(q=>q.c===c); const wk=wpLink(a);
+    return `<div class="ar${a.id===hlId?' hl':''}" style="--c:${col(a.m,45)}"><span class="d"></span><div><a target="_blank" rel="noopener" href="${wk}">${esc(a.n)}</a> <small>${a.b}–${a.d??''}${pl?` · ${pl.f===pl.t?pl.f:pl.f+'–'+pl.t}`:''}</small><br><small>${esc(a.m.n)}${a.yt?` · <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${a.yt}">${esc(tx('mVideo'))}</a>`:''}</small></div></div>`}).join('');
   $('#sheet').classList.add('open'); const h=$('#sbody .hl'); if(h&&!keep) h.scrollIntoView({block:'center'});
 }
 $('#sx').onclick=()=>{cur=null;$('#sheet').classList.remove('open')};
@@ -157,18 +191,16 @@ function declutter(rank){ const kept=[];
     p.el.classList.toggle('nolbl',!show); kept.push(show?{x1:pt.x-r,y1:pt.y-h/2,x2:box.x2,y2:pt.y+h/2}:dotBox)})}
 map.on('zoomend',update);
 $('#yr').oninput=()=>{hlId=null;update()}; $('#win').onchange=update;
-M.forEach(m=>$('#fM').insertAdjacentHTML('beforeend',`<option value="${m.id}">${esc(m.n)}</option>`));
 ['#fM','#fW','#fB','#fY'].forEach(k=>$(k).onchange=update);
 $('#fClr').onclick=()=>{$('#fM').value='';$('#fW').checked=$('#fB').checked=$('#fY').checked=false;update()};
 $('#gear').onclick=e=>{e.stopPropagation();$('#fpop').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('#fpop,#gear')) $('#fpop').classList.remove('open')});
-$('#names').innerHTML=[...A.map(a=>a.n),...Object.keys(GEO)].map(n=>`<option value="${esc(n)}">`).join('');
 function tweenYear(to,done){const y=$('#yr'),from=+y.value,t0=performance.now(),D=Math.min(1200,300+Math.abs(to-from)*1.5);
   (function st(now){const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; y.value=Math.round(from+(to-from)*e); update(); if(k<1) requestAnimationFrame(st); else done&&done()})(t0)}
 function goArtist(a){
   const lo=a.b+15; let best=null,bd=-1;
   a.places.forEach(p=>{const s=Math.max(p.f,lo),e=Math.min(p.t,a.end); if(e>=s&&e-s>bd){bd=e-s;best={c:p.c,y:Math.round((s+e)/2)}}});
-  if(!best){const p=a.places[0]; if(!p) return alert(a.n+' için yer verisi yok'); best={c:p.c,y:Math.min(a.end,Math.max(p.f,lo))}}
+  if(!best){const p=a.places[0]; if(!p) return alert(tx('mNoPlace',{n:a.n})); best={c:p.c,y:Math.min(a.end,Math.max(p.f,lo))}}
   if(!passes(a)){$('#fM').value='';$('#fW').checked=$('#fB').checked=$('#fY').checked=false}
   if(tm){clearInterval(tm);tm=null;$('#play').textContent='▶'}
   $('#fpop').classList.remove('open'); cur=null; $('#sheet').classList.remove('open');
@@ -176,13 +208,16 @@ function goArtist(a){
   tweenYear(best.y,()=>{hlId=a.id;update();openSheet(best.c)});
 }
 $('#sq').addEventListener('change',e=>{const v=norm(e.target.value.trim()); if(!v) return;
-  const a=A.find(a=>norm(a.n)===v)||A.find(a=>norm(a.n).includes(v));
+  const an=a=>[norm(a.n),norm(a.n0)], cs=c=>[norm(cn(c)),norm(c)];
+  const a=A.find(a=>an(a).includes(v))||A.find(a=>an(a).some(x=>x.includes(v)));
   if(a) {goArtist(a); e.target.blur(); return}
-  const c=Object.keys(GEO).find(c=>norm(c)===v)||Object.keys(GEO).find(c=>norm(c).includes(v));
+  const c=Object.keys(GEO).find(c=>cs(c).includes(v))||Object.keys(GEO).find(c=>cs(c).some(x=>x.includes(v)));
   if(c){map.flyTo(GEO[c],7,{duration:1.4}); e.target.blur()}});
 let tm=null; $('#play').onclick=()=>{ if(tm){clearInterval(tm);tm=null;$('#play').textContent='▶';return} $('#play').textContent='❚❚';
   tm=setInterval(()=>{const y=$('#yr'); if(+y.value>=+y.max) y.value=y.min; else y.value=+y.value+2; update()},140)};
 ['pointerdown','wheel'].forEach(ev=>$('#yr').addEventListener(ev,()=>{if(tm){clearInterval(tm);tm=null;$('#play').textContent='▶'}}));
+applyNames(); applyStatic(); fillM(); fillNames();
+initLangMenu($('#langBtn'),$('#lpop'),()=>{applyNames();applyStatic();fillM();fillNames();update()});
 update();
 // açılış: İtalya'ya yakın başla, Avrupa'ya uzaklaş
 setTimeout(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches) map.flyTo([46,10],Z0,{duration:2.4}); else map.setView([46,10],Z0,{animate:false})},700);
