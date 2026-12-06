@@ -128,7 +128,7 @@ function applyNames(){
   M.forEach(m=>{const v=P().m&&P().m[m.id]; m.n=v?v[0]:m.n0});
   A.forEach(a=>{a.n=(P().a&&P().a[a.id])||a.n0});
 }
-function wpLink(a){const q=(LANG==='ru'||LANG==='ar')?a.n:String(a.wiki).replace(/^[a-z]{2}:/,'');
+function wpLink(a){const q=(LANG==='ru'||LANG==='ar'||LANG==='el')?a.n:String(a.wiki).replace(/^[a-z]{2}:/,'');
   return `https://${LANG}.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}&title=Special:Search&go=Go`}
 function fillNames(){$('#names').innerHTML=[...A.map(a=>a.n),...Object.keys(GEO).map(cn)].map(n=>`<option value="${esc(n)}">`).join('')}
 function fillM(){const f=$('#fM'),v=f.value; f.innerHTML=`<option value="">${esc(tx('fAll'))}</option>`+M.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join(''); f.value=v}

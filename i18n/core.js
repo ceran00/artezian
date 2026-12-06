@@ -6,7 +6,7 @@
   var LANGS=[
     {c:'tr',n:'Türkçe',s:'TR'},{c:'en',n:'English',s:'EN'},{c:'fr',n:'Français',s:'FR'},{c:'it',n:'Italiano',s:'IT'},
     {c:'de',n:'Deutsch',s:'DE'},{c:'es',n:'Español',s:'ES'},{c:'nl',n:'Nederlands',s:'NL'},{c:'pt',n:'Português',s:'PT'},
-    {c:'ru',n:'Русский',s:'RU'},{c:'ar',n:'العربية',s:'AR',rtl:true}
+    {c:'ru',n:'Русский',s:'RU'},{c:'ar',n:'العربية',s:'AR',rtl:true},{c:'el',n:'Ελληνικά',s:'EL'}
   ];
   var codes=LANGS.map(function(l){return l.c});
   var info=function(c){return LANGS.filter(function(l){return l.c===c})[0]||LANGS[1]};
@@ -26,7 +26,7 @@
     return v?s.replace(/\{(\w+)\}/g,function(_,n){return v[n]!=null?v[n]:''}):s};
 
   // şehir adı: veri kimlikleri Türkçe; görünen ad tablodan. Boş sütun -> İngilizce -> Türkçe.
-  var COLS=['tr','en','fr','it','de','es','nl','pt','ru','ar'], cmap=null, cmapLang=null;
+  var COLS=['tr','en','fr','it','de','es','nl','pt','ru','ar','el'], cmap=null, cmapLang=null;
   window.cityName=function(c){
     if(window.LANG==='tr') return c;
     if(cmapLang!==window.LANG){cmap={}; var ci=COLS.indexOf(window.LANG);

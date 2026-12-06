@@ -17,7 +17,7 @@ Canlı adres: https://artezian.vercel.app
 
 ## Diller
 
-Türkçe, English, Français, Italiano, Deutsch, Español, Nederlands, Português, Русский, العربية (sağdan sola). Dil düğmesi sağ üstte; seçim tarayıcıda hatırlanır, ilk açılışta tarayıcı dili izlenir, `?lang=de` gibi bir parametreyle de seçilebilir. Veri Türkçe kalır; paketler üstüne yazar. Yeni dil eklemek için `i18n/tr.js`'deki anahtarların hepsini içeren bir `i18n/<kod>.js` yazıp `core.js` içindeki `LANGS` listesine ve `cities.js`'e sütun eklemek yeterli.
+Türkçe, English, Français, Italiano, Deutsch, Español, Nederlands, Português, Русский, العربية (sağdan sola), Ελληνικά. Dil düğmesi sağ üstte; seçim tarayıcıda hatırlanır, ilk açılışta tarayıcı dili izlenir, `?lang=de` gibi bir parametreyle de seçilebilir. Veri Türkçe kalır; paketler üstüne yazar. Yeni dil eklemek için `i18n/tr.js`'deki anahtarların hepsini içeren bir `i18n/<kod>.js` yazıp `core.js` içindeki `LANGS` listesine ve `cities.js`'e sütun eklemek yeterli.
 
 Wikipedia bağlantıları seçili dilin Vikipedi'sine gider (sayfa ve görseli varsa), yoksa İngilizce Wikipedia'ya düşer.
 
