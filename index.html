@@ -29,7 +29,24 @@
 #themeBtn{min-width:34px;justify-content:center}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif}
-#app{display:grid;grid-template-rows:auto 1fr auto;height:100vh;height:100dvh}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+#sw{position:relative;min-height:0;overflow:hidden}
+#scroller{height:100%}
+#zc{display:none}
+#fsx{display:none;position:absolute;top:8px;right:8px;z-index:40;min-width:44px;min-height:44px;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#app.fs header,#app.fs #panel{display:none}
+#app.fs #fsx{display:inline-flex}
+#fpop{display:none;position:absolute;z-index:60;top:100%;right:10px;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);width:min(320px,calc(100vw - 20px));font-size:13px}
+#fpop.open{display:block}
+#fpop label.r{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+#fpop select{width:100%;max-width:none;margin:2px 0 8px}
+#fpop .fh{font:600 12px Inter;color:var(--muted);margin-top:4px}
+#fbtn.on{border-color:var(--accent);color:var(--accent)}
+.art.fo{opacity:.12 !important}.art.fo.sel{opacity:1 !important}
+header{position:relative}
+#pgrip{position:absolute;left:0;right:0;top:0;height:16px;cursor:ns-resize;touch-action:none;z-index:5;display:flex;justify-content:center;align-items:center}
+#pgrip i{width:44px;height:4px;border-radius:3px;background:var(--line)}
+#pgrip:hover i{background:var(--muted)}
 header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--paper);flex-wrap:wrap}
 header h1{margin:0;line-height:0}
 .logo{display:flex;align-items:center}
@@ -76,8 +93,9 @@ button:hover,.btn:hover{background:var(--hover);border-color:var(--hoverLine)}
 .art.sel .lbl{color:#fff;font-weight:600}
 .art.hl .life{box-shadow:0 0 0 1.5px var(--hc,#555)}
 #lines{position:absolute;top:0;left:0;pointer-events:none;z-index:6;overflow:visible}
-#panel{border-top:1px solid var(--line);background:var(--panel);height:40vh;overflow:auto;padding:14px 18px;position:relative}
+#panel{border-top:1px solid var(--line);background:var(--panel);height:var(--ph,40vh);overflow:auto;padding:18px 18px 14px;position:relative}
 #panel.min{height:38px;overflow:hidden}
+#panel.min #pgrip{display:none}
 #pToggle{position:absolute;right:12px;top:8px}
 .pgrid{display:grid;grid-template-columns:minmax(260px,1.1fr) minmax(240px,1fr);gap:22px}
 @media (max-width:900px){.pgrid{grid-template-columns:1fr}}
@@ -117,20 +135,29 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
 .chip.th{--c:var(--accent);--cl:#f6e3d6}
 :root[data-theme=dark] .chip.th{--cl:#3a2518}
 @media (max-width:1420px){.sub2{display:none}input[type=search]{width:200px}select{max-width:210px}}
+@media (max-width:1250px) and (min-width:761px){header{gap:8px}.sub{display:none}input[type=search]{width:150px}select{max-width:160px}}
 /* ---- telefon ve dar ekranlar ---- */
 @media (max-width:760px){
   :root{--artH:19px;--lblF:13px}
   header{gap:8px;padding:8px 10px}
   .logo img{height:32px}
-  header .sub,header .tog{display:none}
-  #q{order:5;flex:1 1 140px;width:auto;font-size:16px;padding:8px 10px}
-  #theme{order:6;flex:1 1 140px;max-width:none;font-size:16px;padding:8px}
-  #zOut,#zIn,#zFit{min-width:38px;min-height:36px;justify-content:center;font-size:15px}
+  header .sub,header .zh{display:none}
+  .grow{flex:1 1 0}
+  #themeBtn,#fsBtn,#fbtn{min-width:44px;min-height:44px;justify-content:center}
+  #q{order:5;flex:1 1 140px;width:auto;font-size:16px;padding:8px 10px;min-height:44px}
+  #theme{order:6;flex:1 1 140px;max-width:none;font-size:16px;padding:8px;min-height:44px}
+  header .tog{order:7;flex:1 1 100%;font-size:13px;gap:16px}
+  header .tog input{width:20px;height:20px}
+  header.compact #q,header.compact #theme,header.compact .tog{display:none}
+  #zc{display:flex;flex-direction:column;gap:8px;position:absolute;right:8px;bottom:12px;z-index:30}
+  #zc button{min-width:44px;min-height:44px;justify-content:center;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  #fsx{top:auto;bottom:12px;right:auto;left:8px}
+  #fpop{right:5px;left:5px;width:auto}
   .mhead b{font-size:14.5px}.mhead i{font-size:12px}
   .tick{font-size:12px}
-  #panel{height:52vh;height:52dvh;padding:12px 14px;font-size:14.5px;line-height:1.5}
+  #panel{height:var(--ph,52dvh);padding:12px 14px;font-size:14.5px;line-height:1.5}
   #panel.min{height:46px}
-  #pToggle{min-width:40px;min-height:34px;top:6px;right:8px}
+  #pToggle{min-width:44px;min-height:44px;top:4px;right:6px;justify-content:center}
   .ptitle h2,#pbody h2{font-size:21px !important}
   .portrait{width:72px;height:90px}
   .chip,.badge{font-size:12.5px;padding:4px 10px}
@@ -156,8 +183,18 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
     <label><input type="checkbox" id="tRel" checked> İlişkiler</label>
     <label><input type="checkbox" id="tCol" checked> Aynı yer/zaman</label>
   </div>
-  <button id="zOut" title="Uzaklaştır">−</button><button id="zIn" title="Yakınlaştır">+</button><button id="zFit" title="Tümünü göster">Tümü</button><button id="themeBtn" title="Koyu / açık tema"></button>
+  <button id="fbtn" title="Süzgeçler">⚲ Süzgeç<span id="fcnt"></span></button>
+  <button class="zh zOut" title="Uzaklaştır">−</button><button class="zh zIn" title="Yakınlaştır">+</button><button class="zh zFit" title="Tümünü göster">Tümü</button><button id="fsBtn" title="Tam ekran çizelge">⛶</button><button id="themeBtn" title="Koyu / açık tema"></button>
+  <div id="fpop">
+    <div class="fh">Akım</div><select id="fM"><option value="">Tümü</option></select>
+    <div class="fh">Şehir (yaşadığı yer)</div><select id="fC"><option value="">Tümü</option></select>
+    <label class="r"><input type="checkbox" id="fW"> Kadın sanatçılar</label>
+    <label class="r"><input type="checkbox" id="fB"> 📖 Umberto Arte kitabında</label>
+    <label class="r"><input type="checkbox" id="fY"> ▶ Eller Kadir Kıymet Bilmiyor videosu var</label>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="muted" id="fres"></span><button id="fClr">Temizle</button></div>
+  </div>
 </header>
+<div id="sw">
 <div id="scroller">
   <div id="inner">
     <div id="axis"></div>
@@ -166,7 +203,10 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
     <svg id="lines"></svg>
   </div>
 </div>
-<div id="panel"><button id="pToggle">▾</button><div id="pbody"></div></div>
+<div id="zc"><button class="zIn" title="Yakınlaştır">+</button><button class="zOut" title="Uzaklaştır">−</button><button class="zFit" title="Tümünü göster">Tümü</button></div>
+<button id="fsx" title="Tam ekrandan çık">✕</button>
+</div>
+<div id="panel"><div id="pgrip" title="Sürükleyerek yüksekliği ayarla"><i></i></div><button id="pToggle">▾</button><div id="pbody"></div></div>
 </div>
 <script src="data.js"></script>
 <script>
@@ -184,7 +224,7 @@ ARTISTS_RAW.trim().split('\n').forEach(l=>{
   const a={id,n,approx:b.startsWith('~'),b:parseInt(b.replace('~','')),d:d?+d:null,ms:ms.split(','),
     places:(pl||'').split(';').filter(Boolean).map(s=>{const m=s.match(/^(.*)\s(\d{3,4})-(\d{4})$/);return m?{c:m[1].trim(),f:+m[2],t:+m[3]}:null}).filter(Boolean),
     rels:(rl||'').split(',').filter(Boolean).map(s=>s.split(':')),works:(wk||'').split(';').filter(Boolean),wiki:wiki||n,yt:yt||'',x:fl==='x',bk:BOOK_IDS.includes(id)};
-  a.end=a.d??NOW; a.m=MB[a.ms[0]]; A.push(a); AB[id]=a;
+  a.f=FEMALE_IDS.includes(id); a.end=a.d??NOW; a.m=MB[a.ms[0]]; A.push(a); AB[id]=a;
   a.m.arts.push(a); a.ms.slice(1).forEach(k=>MB[k]&&MB[k].sec.push(a));
 });
 A.forEach(a=>a.rels=a.rels.filter(([t])=>AB[t]));
@@ -476,8 +516,9 @@ scroller.addEventListener('click',()=>{if(!dragged&&sel){clearSel();intro()}});
 function zoom(f,cx){cx=cx??scroller.clientWidth/2; const yr=(scroller.scrollLeft+cx)/ppy+MIN;
   ppy=Math.max(1,Math.min(40,ppy*f)); render(); scroller.scrollLeft=(yr-MIN)*ppy-cx}
 scroller.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(Math.exp(-e.deltaY*.01),e.clientX-scroller.getBoundingClientRect().left)}},{passive:false});
-$('#zIn').onclick=()=>zoom(1.4); $('#zOut').onclick=()=>zoom(1/1.4);
-$('#zFit').onclick=()=>{ppy=Math.max(1,scroller.clientWidth/(MAX-MIN));render();scroller.scrollLeft=0};
+const fitPpy=()=>Math.max(1,scroller.clientWidth/(MAX-MIN));
+document.querySelectorAll('.zIn').forEach(b=>b.onclick=()=>{stopAnim();zoom(1.4)}); document.querySelectorAll('.zOut').forEach(b=>b.onclick=()=>{stopAnim();zoom(1/1.4)});
+document.querySelectorAll('.zFit').forEach(b=>b.onclick=()=>{stopAnim();ppy=fitPpy();render();scroller.scrollLeft=0});
 $('#tRel').onchange=$('#tCol').onchange=()=>{if(sel?.t==='a') selectA(sel.o)};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){clearSel();intro()}});
 $('#theme').onchange=e=>{const t=TB[e.target.value]; if(t) selectT(t); else {clearSel();intro()}};
@@ -509,8 +550,51 @@ themeBtn.textContent=DARK?'☀':'☾'; themeBtn.title=DARK?'Açık temaya geç':
 document.querySelector('meta[name=theme-color]').content=DARK?'#171b22':'#f5f0e6';
 // kullanıcı seçim yapmadıysa sistem temasını izle
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{let s=null;try{s=localStorage.getItem(LS+'theme')}catch(_){} if(!s) setTheme(e.matches?'dark':'light',false)});
-render(); intro(); scroller.scrollLeft=X(1400);
+// ---------- açılış animasyonu: bir noktadan başla, tüm çizelgeye uzaklaş ----------
+let anim=null; function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=null}}
+function openAnim(){
+  const p1=fitPpy(), p0=Math.max(p1,MOB?9:12), focus=1500;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||p0<=p1){ppy=p1;render();scroller.scrollLeft=0;return}
+  const t0=performance.now(), D=2200, cx=()=>scroller.clientWidth/2;
+  ppy=p0; render(); scroller.scrollLeft=(focus-MIN)*ppy-cx();
+  setTimeout(()=>{const t1=performance.now(); (function step(now){const k=Math.min(1,(now-t1)/D), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    ppy=p0*Math.pow(p1/p0,e); render(); scroller.scrollLeft=Math.max(0,(1-e)*((focus-MIN)*ppy-cx())); 
+    anim=k<1?requestAnimationFrame(step):null})(t1)},700);
+}
+['wheel','mousedown','touchstart','keydown'].forEach(ev=>scroller.addEventListener(ev,stopAnim,{passive:true}));
+render(); intro(); openAnim();
 if(MOB){panel.classList.add('min');$('#pToggle').textContent='▴'}
+
+// ---------- tam ekran, üst çubuğu gizleme, panel yüksekliği ----------
+const appEl=$('#app'), hdr=$('header');
+$('#fsBtn').onclick=()=>appEl.classList.add('fs'); $('#fsx').onclick=()=>appEl.classList.remove('fs');
+window.addEventListener('keydown',e=>{if(e.key==='Escape') appEl.classList.remove('fs')});
+if(MOB){let lt=0,acc=0; scroller.addEventListener('scroll',()=>{const t=scroller.scrollTop,d=t-lt; lt=t; if(t<24){hdr.classList.remove('compact');acc=0;return}
+  acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d; if(acc>40){hdr.classList.add('compact');acc=0} else if(acc<-40){hdr.classList.remove('compact');acc=0}},{passive:true});
+  $('#logo').addEventListener('click',e=>{if(hdr.classList.contains('compact')){e.preventDefault();hdr.classList.remove('compact')}})}
+(function(){const g=$('#pgrip'); let sy=null,sh=0;
+  const move=y=>{const h=Math.min(innerHeight*.85,Math.max(120,sh+(sy-y))); panel.style.setProperty('--ph',h+'px')};
+  g.addEventListener('pointerdown',e=>{sy=e.clientY;sh=panel.getBoundingClientRect().height;g.setPointerCapture(e.pointerId);e.preventDefault()});
+  g.addEventListener('pointermove',e=>{if(sy!==null) move(e.clientY)});
+  g.addEventListener('pointerup',()=>{sy=null});
+  g.addEventListener('dblclick',()=>{const full=panel.getBoundingClientRect().height>innerHeight*.6; panel.style.setProperty('--ph',full?(MOB?'52dvh':'40vh'):'80dvh')});
+})();
+
+// ---------- süzgeçler ----------
+const fM=$('#fM'),fC=$('#fC'),fW=$('#fW'),fB=$('#fB'),fY=$('#fY');
+fM.innerHTML+=M.map(m=>`<option value="${m.id}">${esc(m.n)}</option>`).join('');
+{const cn=new Map(); A.forEach(a=>new Set(a.places.map(p=>p.c)).forEach(c=>cn.set(c,(cn.get(c)||0)+1)));
+ fC.innerHTML+=[...cn].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'tr')).map(([c,n])=>`<option value="${esc(c)}">${esc(c)} (${n})</option>`).join('')}
+function applyFilter(){
+  const on=fM.value||fC.value||fW.checked||fB.checked||fY.checked; let n=0;
+  A.forEach(a=>{const ok=!on||((!fM.value||a.ms.includes(fM.value))&&(!fC.value||a.places.some(p=>p.c===fC.value))&&(!fW.checked||a.f)&&(!fB.checked||a.bk)&&(!fY.checked||a.yt));
+    a.el.classList.toggle('fo',!ok); if(ok) n++});
+  $('#fbtn').classList.toggle('on',!!on); $('#fcnt').textContent=on?` · ${n}`:''; $('#fres').textContent=on?`${n} sanatçı eşleşti`:'';
+}
+[fM,fC,fW,fB,fY].forEach(e=>e.onchange=applyFilter);
+$('#fClr').onclick=()=>{fM.value=fC.value='';fW.checked=fB.checked=fY.checked=false;applyFilter()};
+$('#fbtn').onclick=e=>{e.stopPropagation();$('#fpop').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#fpop,#fbtn')) $('#fpop').classList.remove('open')});
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b8005372267a469eb5ec83dca89c740c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

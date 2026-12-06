@@ -304,3 +304,5 @@ narkissos|Narkissos|0|Sudaki yansımasına âşık olup eriyen genç ve onu seve
 
 // Umberto Arte kitaplarında yer alanlar
 const BOOK_IDS = 'vangogh leonardo raffaello caravaggio rembrandt toulouselautrec duchamp tatlin kollwitz modigliani delaroche klimt picasso david bruegel millet julesbreton virginiebreton cezanne goya monet steen renoir maes bastienlepage altdorfer delacroix benjaminconstant chlebowski hasanriza zonaro waterhouse metsu rubens bouguereau vermeer velazquez constable corot bocklin shishkin holbein vaneyck gericault giotto arbo gallait wyeth solomon bonnat bosch manet'.split(' ');
+// kadın sanatçılar (süzgeç için)
+const FEMALE_IDS = 'artemisia vigeelebrun morisot cassatt virginiebreton claudel kollwitz mihri okeeffe hoch fahrelnissa kahlo krasner bourgeois agnesmartin yokoono sherman kusama abramovic'.split(' ');
