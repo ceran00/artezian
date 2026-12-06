@@ -143,7 +143,8 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
   .logo img{height:32px}
   header .sub,header .zh{display:none}
   .grow{flex:1 1 0}
-  #themeBtn,#fsBtn,#fbtn{min-width:44px;min-height:44px;justify-content:center}
+  header .bt{display:none}
+  #themeBtn,#fsBtn,#fbtn,#mapBtn{min-width:44px;min-height:44px;justify-content:center}
   #q{order:5;flex:1 1 140px;width:auto;font-size:16px;padding:8px 10px;min-height:44px}
   #theme{order:6;flex:1 1 140px;max-width:none;font-size:16px;padding:8px;min-height:44px}
   header .tog{order:7;flex:1 1 100%;font-size:13px;gap:16px}
@@ -183,7 +184,7 @@ h3{font:600 14px Fraunces,Georgia,serif;margin:14px 0 6px;color:var(--h3)}
     <label><input type="checkbox" id="tRel" checked> İlişkiler</label>
     <label><input type="checkbox" id="tCol" checked> Aynı yer/zaman</label>
   </div>
-  <button id="fbtn" title="Süzgeçler">⚲ Süzgeç<span id="fcnt"></span></button>
+  <button id="fbtn" title="Süzgeçler">⚲<span class="bt"> Süzgeç</span><span id="fcnt"></span></button><a class="btn" id="mapBtn" href="map.html" title="Harita görünümü">🗺<span class="bt"> Harita</span></a>
   <button class="zh zOut" title="Uzaklaştır">−</button><button class="zh zIn" title="Yakınlaştır">+</button><button class="zh zFit" title="Tümünü göster">Tümü</button><button id="fsBtn" title="Tam ekran çizelge">⛶</button><button id="themeBtn" title="Koyu / açık tema"></button>
   <div id="fpop">
     <div class="fh">Akım</div><select id="fM"><option value="">Tümü</option></select>
