@@ -46,7 +46,15 @@ label.c{display:flex;gap:5px;align-items:center;cursor:pointer;color:var(--muted
 .ar .d{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c);transform:translateY(0)}
 .ar a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--muted)}
 .ar small{color:var(--muted)}
+#sq{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:230px;min-height:36px}
+#gear{min-width:36px;justify-content:center;font-size:16px}#gear.on{border-color:var(--accent);color:var(--accent)}
+#fpop{display:none;position:absolute;z-index:1200;top:100%;right:10px;margin-top:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.28);width:min(300px,calc(100vw - 20px))}
+#fpop.open{display:block}#fpop select{width:100%;margin:2px 0 8px}#fpop .fh{font-weight:600;font-size:12px;color:var(--muted)}
+#fpop label.r{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
+header{position:relative}
+.ar.hl{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:6px;padding-left:4px}
 @media (max-width:760px){
+  #sq{order:5;flex:1 1 100%;font-size:16px;min-height:44px}#gear{min-width:44px;min-height:44px}#fpop{right:5px;left:5px;width:auto}
   header h1{font-size:15px}.hide-m{display:none !important}
   #sheet{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:55%}
   #year{font-size:22px}
@@ -63,8 +71,16 @@ label.c{display:flex;gap:5px;align-items:center;cursor:pointer;color:var(--muted
   <a class="btn" href="./" title="Zaman çizelgesine dön">← <span class="hide-m">Zaman çizelgesi</span></a>
   <h1>ART<b>ezian</b> · Harita</h1>
   <div class="grow"></div>
-  <label class="c"><input type="checkbox" id="fW"> ♀<span class="hide-m"> Kadın sanatçılar</span></label>
+  <input id="sq" type="search" list="names" placeholder="Sanatçı ya da şehir ara…"><datalist id="names"></datalist>
+  <button id="gear" title="Ayarlar ve süzgeçler">⚙</button>
   <select id="win" title="Yıl aralığı (seçili yılın etrafında)"><option value="10">± 5 yıl</option><option value="25">± 12 yıl</option><option value="50" selected>± 25 yıl</option><option value="100">± 50 yıl</option></select>
+  <div id="fpop">
+    <div class="fh">Akım</div><select id="fM"><option value="">Tümü</option></select>
+    <label class="r"><input type="checkbox" id="fW"> ♀ Kadın sanatçılar</label>
+    <label class="r"><input type="checkbox" id="fB"> 📖 Umberto Arte kitabında</label>
+    <label class="r"><input type="checkbox" id="fY"> ▶ Eller Kadir Kıymet Bilmiyor videosu var</label>
+    <div style="text-align:right;margin-top:6px"><button id="fClr">Temizle</button></div>
+  </div>
 </header>
 <div id="mapw"><div id="map"></div>
   <div id="sheet"><button class="x" id="sx">✕</button><div id="sbody"></div></div>
@@ -82,16 +98,18 @@ const NOW=2026, DARK=document.documentElement.dataset.theme==='dark';
 const M=[],MB={},A=[];
 MOVEMENTS_RAW.trim().split('\n').forEach(l=>{const [id,n,s,e,h]=l.split('|');const m={id,n,s:+s,e:+e,h:+h};M.push(m);MB[id]=m});
 ARTISTS_RAW.trim().split('\n').forEach(l=>{const [id,n,b,d,ms,pl,rl,wk,wiki,yt]=l.split('|');
-  const a={id,n,b:parseInt(b.replace('~','')),d:d?+d:null,m:MB[ms.split(',')[0]],wiki:wiki||n,yt:yt||'',f:FEMALE_IDS.includes(id),
+  const a={id,n,ms:ms.split(','),b:parseInt(b.replace('~','')),d:d?+d:null,m:MB[ms.split(',')[0]],wiki:wiki||n,yt:yt||'',f:FEMALE_IDS.includes(id),bk:BOOK_IDS.includes(id),
     places:(pl||'').split(';').filter(Boolean).map(s=>{const m=s.match(/^(.*)\s(\d{3,4})-(\d{4})$/);return m?{c:m[1].trim(),f:+m[2],t:+m[3]}:null}).filter(p=>p&&GEO[p.c])};
   a.end=a.d??NOW; A.push(a)});
 const col=(m,l=50)=>`hsl(${m.h},${m.id==='turk'?60:45}%,${DARK?Math.max(30,104-l):l}%)`;
-const map=L.map('map',{worldCopyJump:true,zoomControl:true,minZoom:2,maxZoom:10}).setView([46,10],innerWidth<760?4:4.4);
+const Z0=innerWidth<760?4:4.4, map=L.map('map',{worldCopyJump:true,zoomControl:true,minZoom:2,maxZoom:10,zoomSnap:0.1}).setView([43.7,11.3],Z0+2.2);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-const pins={}; let cur=null;
+const pins={}; let cur=null, hlId=null;
+const norm=s=>s.toLocaleLowerCase('tr');
+function passes(a){return (!$('#fM').value||a.ms.includes($('#fM').value))&&(!$('#fW').checked||a.f)&&(!$('#fB').checked||a.bk)&&(!$('#fY').checked||a.yt)}
 function visible(year,w){
   const lo=year-w/2, hi=year+w/2, g=new Map();
-  A.forEach(a=>{ if(a.b+15>hi||a.end<lo) return; if($('#fW').checked&&!a.f) return;
+  A.forEach(a=>{ if(a.b+15>hi||a.end<lo) return; if(!passes(a)) return;
     const seen=new Set();
     a.places.forEach(p=>{ if(p.f>hi||p.t<lo||seen.has(p.c)) return; seen.add(p.c);
       if(!g.has(p.c)) g.set(p.c,[]); g.get(p.c).push(a)})});
@@ -115,7 +133,7 @@ function update(){
     const names=dom.slice(0,3).map(a=>esc(a.n)); p.nm.innerHTML=`<b>${esc(c)}</b> <i>${names.join(', ')}${list.length>3?` +${list.length-3}`:''}</i>`;
     p.el.classList.remove('off'); p.el.classList.toggle('nolbl',rank.indexOf(c)>=K);
     p.el.style.zIndex=1000-rank.indexOf(c)});
-  declutter(rank);
+  declutter(rank); $('#gear').classList.toggle('on',!!($('#fM').value||$('#fW').checked||$('#fB').checked||$('#fY').checked));
   const ms=M.filter(m=>m.s<=year+w/2&&m.e>=year-w/2).sort((a,b)=>a.s-b.s);
   $('#info').innerHTML=`<span>${nArt.size} sanatçı · ${g.size} şehir</span>`+ms.slice(0,6).map(m=>`<span class="mc" style="--c:${col(m,48)};--cl:${col(m,88)}">${esc(m.n)}</span>`).join('');
   if(cur) openSheet(cur,true);
@@ -125,8 +143,8 @@ function openSheet(c,keep){
   cur=c; const list=[...p.list].sort((x,y)=>x.b-y.b);
   $('#sbody').innerHTML=`<h2>${esc(c)}</h2><div class="muted" style="color:var(--muted);margin-bottom:6px">${list.length} sanatçı · ${$('#year').textContent} civarı</div>`+list.map(a=>{
     const pl=a.places.find(q=>q.c===c); const wk=`https://tr.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(a.wiki)}`;
-    return `<div class="ar" style="--c:${col(a.m,45)}"><span class="d"></span><div><a target="_blank" href="${wk}">${esc(a.n)}</a> <small>${a.b}–${a.d??''}${pl?` · ${pl.f===pl.t?pl.f:pl.f+'–'+pl.t}`:''}</small><br><small>${esc(a.m.n)}${a.yt?` · <a target="_blank" href="https://www.youtube.com/watch?v=${a.yt}">▶ video</a>`:''}</small></div></div>`}).join('');
-  $('#sheet').classList.add('open');
+    return `<div class="ar${a.id===hlId?' hl':''}" style="--c:${col(a.m,45)}"><span class="d"></span><div><a target="_blank" href="${wk}">${esc(a.n)}</a> <small>${a.b}–${a.d??''}${pl?` · ${pl.f===pl.t?pl.f:pl.f+'–'+pl.t}`:''}</small><br><small>${esc(a.m.n)}${a.yt?` · <a target="_blank" href="https://www.youtube.com/watch?v=${a.yt}">▶ video</a>`:''}</small></div></div>`}).join('');
+  $('#sheet').classList.add('open'); const h=$('#sbody .hl'); if(h&&!keep) h.scrollIntoView({block:'center'});
 }
 $('#sx').onclick=()=>{cur=null;$('#sheet').classList.remove('open')};
 map.on('click',()=>{cur=null;$('#sheet').classList.remove('open')});
@@ -138,11 +156,37 @@ function declutter(rank){ const kept=[];
     const show=!p.el.classList.contains('nolbl')&&!kept.some(k=>hit({x1:pt.x+r+5,y1:pt.y-h/2,x2:box.x2,y2:pt.y+h/2},k));
     p.el.classList.toggle('nolbl',!show); kept.push(show?{x1:pt.x-r,y1:pt.y-h/2,x2:box.x2,y2:pt.y+h/2}:dotBox)})}
 map.on('zoomend',update);
-$('#yr').oninput=update; $('#win').onchange=update; $('#fW').onchange=update;
+$('#yr').oninput=()=>{hlId=null;update()}; $('#win').onchange=update;
+M.forEach(m=>$('#fM').insertAdjacentHTML('beforeend',`<option value="${m.id}">${esc(m.n)}</option>`));
+['#fM','#fW','#fB','#fY'].forEach(k=>$(k).onchange=update);
+$('#fClr').onclick=()=>{$('#fM').value='';$('#fW').checked=$('#fB').checked=$('#fY').checked=false;update()};
+$('#gear').onclick=e=>{e.stopPropagation();$('#fpop').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('#fpop,#gear')) $('#fpop').classList.remove('open')});
+$('#names').innerHTML=[...A.map(a=>a.n),...Object.keys(GEO)].map(n=>`<option value="${esc(n)}">`).join('');
+function tweenYear(to,done){const y=$('#yr'),from=+y.value,t0=performance.now(),D=Math.min(1200,300+Math.abs(to-from)*1.5);
+  (function st(now){const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; y.value=Math.round(from+(to-from)*e); update(); if(k<1) requestAnimationFrame(st); else done&&done()})(t0)}
+function goArtist(a){
+  const lo=a.b+15; let best=null,bd=-1;
+  a.places.forEach(p=>{const s=Math.max(p.f,lo),e=Math.min(p.t,a.end); if(e>=s&&e-s>bd){bd=e-s;best={c:p.c,y:Math.round((s+e)/2)}}});
+  if(!best){const p=a.places[0]; if(!p) return alert(a.n+' için yer verisi yok'); best={c:p.c,y:Math.min(a.end,Math.max(p.f,lo))}}
+  if(!passes(a)){$('#fM').value='';$('#fW').checked=$('#fB').checked=$('#fY').checked=false}
+  if(tm){clearInterval(tm);tm=null;$('#play').textContent='▶'}
+  $('#fpop').classList.remove('open'); cur=null; $('#sheet').classList.remove('open');
+  map.flyTo(GEO[best.c],Math.max(map.getZoom(),6),{duration:1.4});
+  tweenYear(best.y,()=>{hlId=a.id;update();openSheet(best.c)});
+}
+$('#sq').addEventListener('change',e=>{const v=norm(e.target.value.trim()); if(!v) return;
+  const a=A.find(a=>norm(a.n)===v)||A.find(a=>norm(a.n).includes(v));
+  if(a) {goArtist(a); e.target.blur(); return}
+  const c=Object.keys(GEO).find(c=>norm(c)===v)||Object.keys(GEO).find(c=>norm(c).includes(v));
+  if(c){map.flyTo(GEO[c],7,{duration:1.4}); e.target.blur()}});
 let tm=null; $('#play').onclick=()=>{ if(tm){clearInterval(tm);tm=null;$('#play').textContent='▶';return} $('#play').textContent='❚❚';
   tm=setInterval(()=>{const y=$('#yr'); if(+y.value>=+y.max) y.value=y.min; else y.value=+y.value+2; update()},140)};
 ['pointerdown','wheel'].forEach(ev=>$('#yr').addEventListener(ev,()=>{if(tm){clearInterval(tm);tm=null;$('#play').textContent='▶'}}));
 update();
+// açılış: İtalya'ya yakın başla, Avrupa'ya uzaklaş
+setTimeout(()=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches) map.flyTo([46,10],Z0,{duration:2.4}); else map.setView([46,10],Z0,{animate:false})},700);
+map.once('dragstart zoomstart',()=>{});
 </script>
 </body>
 </html>
