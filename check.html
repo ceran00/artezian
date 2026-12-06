@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>ARTezian · veri denetimi</title>
+<style>body{font:13px/1.45 system-ui,sans-serif;margin:16px;background:#faf7f0;color:#2a2620}h1{font-size:18px}table{border-collapse:collapse;width:100%;margin:8px 0 22px}td,th{border:1px solid #d9d0bf;padding:3px 7px;text-align:left;vertical-align:top}th{background:#ece5d6;position:sticky;top:0}.ok{color:#2e7d5b}.bad{color:#c0392b;font-weight:600}.warn{color:#b8860b}button{font:inherit;padding:6px 12px;margin-right:8px}code{background:#eee;padding:0 4px;border-radius:3px}#sum{font-weight:600;margin:8px 0}</style></head><body>
+<h1>ARTezian veri denetimi</h1>
+<p>Sanatçı Vikipedi başlıkları, sanatçı eserleri ve tema görselleri çözülüyor mu? Tarayıcıda çalışır (Vikipedi/Commons'a erişim gerekir). <button id="go">Denetimi başlat</button><button id="pin" disabled>Tema <code>File:</code> önerilerini üret</button></p>
+<div id="sum"></div><div id="out"></div><pre id="pinout"></pre>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AR=ARTISTS_RAW.trim().split('\n').map(l=>{const p=l.split('|');return {id:p[0],n:p[1],wiki:p[8]||p[1],works:(p[7]||'').split(';').filter(Boolean)}});
+const AB=Object.fromEntries(AR.map(a=>[a.id,a]));
+const TH=THEMES_RAW.trim().split('\n').map(l=>{const [id,n,bk,d,ws]=l.split('|');return {id,n,works:ws.split(';').map(s=>{const [ai,y,t,cq]=s.split('~');return {a:AB[ai],y,t,cq}}).filter(w=>w.a)}});
+const api=(lang,q)=>fetch(`https://${lang}.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&${q}`).then(r=>r.json());
+async function resolve(titles){const out={};for(let i=0;i<titles.length;i+=45){const ch=titles.slice(i,i+45),j=await api('en',`action=query&redirects=1&prop=pageimages|pageprops&ppprop=wikibase_item&piprop=thumbnail&pithumbsize=200&titles=${encodeURIComponent(ch.join('|'))}`);
+  const map={};ch.forEach(t=>map[t]=t);const q=j.query||{};(q.normalized||[]).forEach(n=>{for(const k in map)if(map[k]===n.from)map[k]=n.to});(q.redirects||[]).forEach(n=>{for(const k in map)if(map[k]===n.from)map[k]=n.to});
+  ch.forEach(t=>{const p=(q.pages||[]).find(p=>p.title===map[t]);out[t]=p&&!p.missing?{title:p.title,img:!!p.thumbnail,q:p.pageprops?.wikibase_item}:null})}return out}
+async function commons(q){const sel=q.startsWith('File:')?`titles=${encodeURIComponent(q)}`:`generator=search&gsrnamespace=6&gsrlimit=1&gsrsearch=${encodeURIComponent(q+' filetype:bitmap')}`;
+  const j=await fetch(`https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&prop=imageinfo&iiprop=url&iiurlwidth=240&${sel}`).then(r=>r.json());
+  const p=(j.query?.pages||[])[0];const ii=p?.imageinfo?.[0];return ii?{file:p.title,thumb:ii.thumburl}:null}
+let pinRows=[];
+$('#go').onclick=async()=>{$('#go').disabled=true;const out=$('#out');out.innerHTML='<p>Çalışıyor…</p>';
+  const titles=[...new Set(AR.flatMap(a=>[a.wiki,...a.works]))];const r=await resolve(titles);
+  let bad=0,warn=0,rows='';
+  AR.forEach(a=>{const me=r[a.wiki];const miss=a.works.filter(t=>!r[t]);
+    const st=!me?'bad':miss.length?'warn':'ok'; if(st==='bad')bad++;else if(st==='warn')warn++;
+    if(st!=='ok')rows+=`<tr><td>${esc(a.n)}</td><td class="${me?'ok':'bad'}">${me?'bulundu: '+esc(me.title)+(me.img?'':' (görsel yok)'):'Vikipedi sayfası YOK: <code>'+esc(a.wiki)+'</code>'}</td><td class="warn">${miss.length?'eser sayfası bulunamadı (arama yedeği devreye girer): '+miss.map(esc).join('; '):''}</td></tr>`});
+  $('#sum').innerHTML=`${AR.length} sanatçı: <span class="bad">${bad} sayfa yok</span>, <span class="warn">${warn} eksik eser başlığı</span>, ${AR.length-bad-warn} tam.`;
+  let h=`<h2>Sanatçılar (yalnızca sorunlular)</h2><table><tr><th>Sanatçı</th><th>Sayfa</th><th>Eserler</th></tr>${rows||'<tr><td colspan=3 class=ok>Sorun yok</td></tr>'}</table><h2>Temalar</h2><table><tr><th>Tema</th><th>Eser</th><th>Yıl</th><th>Sabit mi?</th><th>Çözülen görsel</th></tr>`;
+  out.innerHTML=h+'</table>';pinRows=[];
+  for(const t of TH){const rr=await resolve(t.works.map(w=>w.t));
+    for(const w of t.works){const base=w.t.replace(/\s*\(.*\)/,'');const pinned=w.cq&&w.cq.startsWith('File:');
+      const c=await commons(pinned?w.cq:(w.cq||`${w.a.n} ${base}`)).catch(()=>null);
+      pinRows.push({theme:t.id,work:w.t,y:w.y,a:w.a.id,cq:w.cq||'',pinned,file:c?.file||null});
+      out.querySelectorAll('table')[1].insertAdjacentHTML('beforeend',`<tr><td>${esc(t.n)}</td><td>${esc(w.a.n)}: ${esc(w.t)}</td><td>${w.y}</td><td class="${pinned?'ok':'warn'}">${pinned?'evet':'hayır (arama)'}</td><td>${c?`<img src="${c.thumb}" height="70" loading="lazy"><br><small>${esc(c.file)}</small>`:'<span class="bad">görsel bulunamadı</span>'}</td></tr>`)}}
+  $('#pin').disabled=false;$('#go').disabled=false};
+$('#pin').onclick=()=>{$('#pinout').textContent=pinRows.filter(r=>!r.pinned&&r.file).map(r=>`${r.theme} | ${r.a}~${r.y}~${r.work} -> ${r.file}`).join('\n')||'Sabitlenecek bir şey yok'};
+</script></body></html>

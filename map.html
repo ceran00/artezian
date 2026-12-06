@@ -47,7 +47,7 @@ label.c{display:flex;gap:5px;align-items:center;cursor:pointer;color:var(--muted
 .ar a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--muted)}
 .ar small{color:var(--muted)}
 @media (max-width:760px){
-  header h1{font-size:15px}.hide-m{display:none}
+  header h1{font-size:15px}.hide-m{display:none !important}
   #sheet{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:55%}
   #year{font-size:22px}
   #bar{padding:6px 10px 8px}
@@ -63,7 +63,7 @@ label.c{display:flex;gap:5px;align-items:center;cursor:pointer;color:var(--muted
   <a class="btn" href="./" title="Zaman çizelgesine dön">← <span class="hide-m">Zaman çizelgesi</span></a>
   <h1>ART<b>ezian</b> · Harita</h1>
   <div class="grow"></div>
-  <label class="c hide-m"><input type="checkbox" id="fW"> Kadın sanatçılar</label>
+  <label class="c"><input type="checkbox" id="fW"> ♀<span class="hide-m"> Kadın sanatçılar</span></label>
   <select id="win" title="Yıl aralığı (seçili yılın etrafında)"><option value="10">± 5 yıl</option><option value="25">± 12 yıl</option><option value="50" selected>± 25 yıl</option><option value="100">± 50 yıl</option></select>
 </header>
 <div id="mapw"><div id="map"></div>
@@ -86,7 +86,7 @@ ARTISTS_RAW.trim().split('\n').forEach(l=>{const [id,n,b,d,ms,pl,rl,wk,wiki,yt]=
     places:(pl||'').split(';').filter(Boolean).map(s=>{const m=s.match(/^(.*)\s(\d{3,4})-(\d{4})$/);return m?{c:m[1].trim(),f:+m[2],t:+m[3]}:null}).filter(p=>p&&GEO[p.c])};
   a.end=a.d??NOW; A.push(a)});
 const col=(m,l=50)=>`hsl(${m.h},${m.id==='turk'?60:45}%,${DARK?Math.max(30,104-l):l}%)`;
-const map=L.map('map',{worldCopyJump:true,zoomControl:true,minZoom:2,maxZoom:10}).setView([47,11],innerWidth<760?3.4:4.4);
+const map=L.map('map',{worldCopyJump:true,zoomControl:true,minZoom:2,maxZoom:10}).setView([46,10],innerWidth<760?4:4.4);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 const pins={}; let cur=null;
 function visible(year,w){
